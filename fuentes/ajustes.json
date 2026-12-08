@@ -1,21 +1,75 @@
 {
   "nota": "Ajustes manuales verificados. 'peliculas' añade o corrige estrenos (prevalece sobre las fuentes automáticas). 'videos_aprobados' fija avances oficiales ya verificados. 'videos_bloqueados' excluye vídeos.",
-  "peliculas": [],
+  "peliculas": [
+    {
+      "filmId": "avengers-doomsday",
+      "poster": "https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg",
+      "posterRightsReference": "https://en.wikipedia.org/wiki/File:Avengers_Doomsday_poster.jpg"
+    },
+    {
+      "filmId": "dune-part-three",
+      "poster": "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
+      "posterRightsReference": "https://en.wikipedia.org/wiki/File:Dune_Part_Three_poster.jpg"
+    },
+    {
+      "filmId": "jumanji-open-world",
+      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1d/Jumanji_Open_World_poster.jpg",
+      "posterRightsReference": "https://en.wikipedia.org/wiki/File:Jumanji_Open_World_poster.jpg"
+    },
+    {
+      "filmId": "angry-birds-3",
+      "poster": "https://upload.wikimedia.org/wikipedia/en/0/08/The_Angry_Birds_Movie_3_teaser_poster.jpg",
+      "posterRightsReference": "https://en.wikipedia.org/wiki/File:The_Angry_Birds_Movie_3_teaser_poster.jpg"
+    },
+    {
+      "filmId": "children-of-blood-and-bone",
+      "poster": "https://upload.wikimedia.org/wikipedia/en/8/8a/Children_of_Blood_and_Bone_%28film%29_poster.jpg",
+      "posterRightsReference": "https://en.wikipedia.org/wiki/File:Children_of_Blood_and_Bone_(film)_poster.jpg"
+    }
+  ],
   "videos_aprobados": [
-    {"videoId": "ygcH16d4v2w", "filmId": "avengers-doomsday"},
-    {"videoId": "lAr_uspgHm8", "filmId": "avengers-doomsday"},
-    {"videoId": "HwgSQcszj6Y", "filmId": "dune-part-three"},
-    {"videoId": "gvQR1ptUigs", "filmId": "jumanji-open-world"},
-    {"videoId": "4mYvhHe8bz0", "filmId": "angry-birds-3"},
-    {"videoId": "SvoQBgpQJV4", "filmId": "angry-birds-3"},
-    {"videoId": "qFcIR6cH2Kk", "filmId": "children-of-blood-and-bone"},
-    {"videoId": "UP_F2coq5YI", "filmId": "children-of-blood-and-bone"}
+    {
+      "videoId": "ygcH16d4v2w",
+      "filmId": "avengers-doomsday"
+    },
+    {
+      "videoId": "lAr_uspgHm8",
+      "filmId": "avengers-doomsday"
+    },
+    {
+      "videoId": "HwgSQcszj6Y",
+      "filmId": "dune-part-three"
+    },
+    {
+      "videoId": "gvQR1ptUigs",
+      "filmId": "jumanji-open-world"
+    },
+    {
+      "videoId": "4mYvhHe8bz0",
+      "filmId": "angry-birds-3"
+    },
+    {
+      "videoId": "SvoQBgpQJV4",
+      "filmId": "angry-birds-3"
+    },
+    {
+      "videoId": "qFcIR6cH2Kk",
+      "filmId": "children-of-blood-and-bone"
+    },
+    {
+      "videoId": "UP_F2coq5YI",
+      "filmId": "children-of-blood-and-bone"
+    }
   ],
   "canal_aprobados": {
-    "ygcH16d4v2w": "Marvel Latinoamérica Oficial", "lAr_uspgHm8": "Marvel Latinoamérica Oficial",
-    "HwgSQcszj6Y": "Warner Bros. Pictures Latinoamérica", "gvQR1ptUigs": "Andes Films (Sony Pictures)",
-    "4mYvhHe8bz0": "Paramount Pictures Centroamérica", "SvoQBgpQJV4": "Paramount Pictures México",
-    "qFcIR6cH2Kk": "Paramount Pictures México", "UP_F2coq5YI": "Paramount Pictures México"
+    "ygcH16d4v2w": "Marvel Latinoamérica Oficial",
+    "lAr_uspgHm8": "Marvel Latinoamérica Oficial",
+    "HwgSQcszj6Y": "Warner Bros. Pictures Latinoamérica",
+    "gvQR1ptUigs": "Andes Films (Sony Pictures)",
+    "4mYvhHe8bz0": "Paramount Pictures Centroamérica",
+    "SvoQBgpQJV4": "Paramount Pictures México",
+    "qFcIR6cH2Kk": "Paramount Pictures México",
+    "UP_F2coq5YI": "Paramount Pictures México"
   },
   "videos_bloqueados": []
 }
