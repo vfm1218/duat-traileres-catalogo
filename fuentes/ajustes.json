@@ -1,0 +1,21 @@
+{
+  "nota": "Ajustes manuales verificados. 'peliculas' añade o corrige estrenos (prevalece sobre las fuentes automáticas). 'videos_aprobados' fija avances oficiales ya verificados. 'videos_bloqueados' excluye vídeos.",
+  "peliculas": [],
+  "videos_aprobados": [
+    {"videoId": "ygcH16d4v2w", "filmId": "avengers-doomsday"},
+    {"videoId": "lAr_uspgHm8", "filmId": "avengers-doomsday"},
+    {"videoId": "HwgSQcszj6Y", "filmId": "dune-part-three"},
+    {"videoId": "gvQR1ptUigs", "filmId": "jumanji-open-world"},
+    {"videoId": "4mYvhHe8bz0", "filmId": "angry-birds-3"},
+    {"videoId": "SvoQBgpQJV4", "filmId": "angry-birds-3"},
+    {"videoId": "qFcIR6cH2Kk", "filmId": "children-of-blood-and-bone"},
+    {"videoId": "UP_F2coq5YI", "filmId": "children-of-blood-and-bone"}
+  ],
+  "canal_aprobados": {
+    "ygcH16d4v2w": "Marvel Latinoamérica Oficial", "lAr_uspgHm8": "Marvel Latinoamérica Oficial",
+    "HwgSQcszj6Y": "Warner Bros. Pictures Latinoamérica", "gvQR1ptUigs": "Andes Films (Sony Pictures)",
+    "4mYvhHe8bz0": "Paramount Pictures Centroamérica", "SvoQBgpQJV4": "Paramount Pictures México",
+    "qFcIR6cH2Kk": "Paramount Pictures México", "UP_F2coq5YI": "Paramount Pictures México"
+  },
+  "videos_bloqueados": []
+}

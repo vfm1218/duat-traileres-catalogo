@@ -1,0 +1,17 @@
+{
+  "nota": "Solo canales oficiales de estudios, distribuidoras y editoras. confianza=alta publica automáticamente; revision deja los avances en pendientes.json.",
+  "canales": [
+    {"nombre": "Marvel Latinoamérica Oficial", "id": "UC8LEXZO4hjzVk6wO3G9pJyQ", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Disney Studios LA", "id": "UC8huWhDjI8UJK4bqo8BJ9WQ", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Warner Bros. Pictures Latinoamérica", "id": "UCu-cVVMn41qUA-pwdEhNqhg", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Paramount Pictures Centroamérica", "id": "UCIvpsQNrCR7AG3o2e9YQzMg", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Paramount Pictures México", "id": "UCwTKziMccZoy631_wbxk8wg", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Universal Pictures México", "id": "UCuON8B3q1FMIOSE-0sbC_rQ", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Andes Films (Sony Pictures)", "id": "UCQQsWvlIbCgxtmozcFCZyLA", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Diamond Films Latam", "id": "UCaFEAxeTC-Y_0AFthe0Xmwg", "tipo": "cine", "confianza": "alta"},
+    {"nombre": "Crunchyroll en Español", "id": "UC-5MT-BUxTzkPTWMediyV0w", "tipo": "anime", "confianza": "alta"},
+    {"nombre": "DreamWorks Latino", "id": "UCQLUjG--DyCkh-c-d82s0Qw", "tipo": "cine", "confianza": "revision"},
+    {"nombre": "PlayStation Latinoamérica", "id": "UCUu0hZGJCnM5CpWH292hxLg", "tipo": "videojuegos", "confianza": "alta"},
+    {"nombre": "Xbox Latinoamérica", "id": "UCwZiBBPfl_6WacHjuu1jlHw", "tipo": "videojuegos", "confianza": "alta"}
+  ]
+}
