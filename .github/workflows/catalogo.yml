@@ -1,0 +1,41 @@
+name: Catálogo DUAT TRÁILERES
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # cada seis horas
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --disable-pip-version-check cryptography==44.0.0
+      - name: Vigilante (descubre, verifica, firma)
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python vigilante/vigilante.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: salida
+      - id: despliegue
+        uses: actions/deploy-pages@v4
