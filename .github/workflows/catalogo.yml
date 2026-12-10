@@ -38,4 +38,4 @@ jobs:
         with:
           path: salida
       - id: despliegue
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
