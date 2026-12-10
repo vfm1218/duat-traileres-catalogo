@@ -141,11 +141,13 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict, aprobado
     4 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
     (playlistItems, ~4 unidades por canal). Solo se publican juegos con avance en español latino confirmado."""
     # Precisión 11 = día (cuenta regresiva), 10 = mes, 9 = año (anunciado: «2027», sin cuenta regresiva).
+    # Se excluye todo juego con alguna fecha de publicación pasada (ya lanzado en otra plataforma o en acceso anticipado).
     hasta = (HOY + __import__("datetime").timedelta(days=400)).isoformat()
     sparql = f"""SELECT ?g ?en ?es ?wp ?d ?pr (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?plats)
       (GROUP_CONCAT(DISTINCT ?dv;separator="|") AS ?devs) (COUNT(DISTINCT ?sl) AS ?n) WHERE {{
       ?g wdt:P31 wd:Q7889; p:P577 ?st. ?st psv:P577 [wikibase:timeValue ?d; wikibase:timePrecision ?pr].
       FILTER(?pr >= 9 && ?d > "{HOY.isoformat()}T00:00:00Z"^^xsd:dateTime && ?d < "{hasta}T00:00:00Z"^^xsd:dateTime)
+      FILTER NOT EXISTS {{ ?g p:P577/ps:P577 ?pasada. FILTER(?pasada <= "{HOY.isoformat()}T00:00:00Z"^^xsd:dateTime) }}
       ?sl schema:about ?g. ?g rdfs:label ?en FILTER(lang(?en)="en")
       OPTIONAL {{ ?g rdfs:label ?es FILTER(lang(?es)="es") }}
       OPTIONAL {{ ?wpa schema:about ?g; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?wp }}
