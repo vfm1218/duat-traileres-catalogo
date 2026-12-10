@@ -135,7 +135,8 @@ def coincide_juego(video: str, nombres: list[str]) -> bool:
     return False
 
 
-def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple[list[dict], dict]:
+def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict, aprobados: dict | None = None,
+                    hablado_fn=None) -> tuple[list[dict], dict, list[dict]]:
     """Próximos videojuegos: fechas de Wikidata (CC0, uso comercial libre) con precisión de día y al menos
     4 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
     (playlistItems, ~4 unidades por canal). Solo se publican juegos con avance en español latino confirmado."""
@@ -180,15 +181,35 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple
             j = max(aciertos, key=lambda x: len(normal(x["title"])))
             enlaces.setdefault(j["wikidata"], []).append(v)
     verif = verif_fn(sorted({v["id"] for lst in enlaces.values() for v in lst})) if enlaces else {}
-    salida = []
+    salida, pend = [], []
+    aprobados = aprobados or {}
+    descartes = {"no disponible": 0, "otro idioma": 0}
     for qid, lst in enlaces.items():
         avs = []
         for v in lst:
             x = verif.get(v["id"], {})
-            if (x.get("insertable") and x.get("publico") and not x.get("bloqueado_co")
-                    and idioma_latino(v["titulo"], x.get("audio", ""), x.get("desc", "")) is True):
+            if not (x.get("insertable") and x.get("publico") and not x.get("bloqueado_co")):
+                descartes["no disponible"] += 1
+                continue
+            latino = idioma_latino(v["titulo"], x.get("audio", ""), x.get("desc", ""))
+            if v["id"] in aprobados:
+                latino = aprobados[v["id"]].get("idioma") == "es-419" or None
+            hablado = hablado_fn(v["id"]) if (latino is None and hablado_fn) else "?"
+            if latino is None and hablado.lower().startswith("es"):
+                latino = True   # canal latino oficial + español hablado detectado por YouTube (misma regla que legendario)
+            elif latino is None and hablado not in ("?", ""):
+                latino = False
+            if latino is True:
                 avs.append({"youtubeId": v["id"], "channel": v["canal"], "audio": "es-419",
                             "madeForKids": x.get("infantil", False)})
+            elif latino is None:
+                pend.append({"videoId": v["id"], "tituloId": "juego-" + qid, "titulo": v["titulo"], "canal": v["canal"],
+                             "canalTipo": "latino", "categoria": "videojuegos", "modulo": "proximos",
+                             "publicado": v.get("publicado", "")[:10], "enlace": f"https://www.youtube.com/watch?v={v['id']}",
+                             "idiomaHabladoASR": {"?": "sin comprobar", "": "sin pista ASR"}.get(hablado, hablado),
+                             "audioMetadato": x.get("audio", "") or "sin dato", "motivo": "idioma sin confirmar"})
+            else:
+                descartes["otro idioma"] += 1
         if avs:
             j = juegos[qid]
             p = previos.get(qid) or (caratula(j["wikipediaEn"]) if j["wikipediaEn"] else None)
@@ -197,8 +218,9 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple
                 j["poster"], j["posterRightsReference"] = p
             salida.append({**{k: v for k, v in j.items() if v and k != "wikipediaEn"}, "category": "videojuegos",
                            "trailers": avs})
-    print(f"Próximos videojuegos (Wikidata): {len(juegos)} · con avance latino: {len(salida)}")
-    return salida, previos
+    print(f"Próximos videojuegos (Wikidata): {len(juegos)} · con vídeos de canales latinos: {len(enlaces)} · "
+          f"con avance latino: {len(salida)} · pendientes de escucha: {len(pend)} · descartes: {descartes}")
+    return salida, previos, pend
 
 
 def categoria_proximo(fila: dict) -> str:
@@ -316,7 +338,7 @@ def main() -> int:
         return bool(v.get("insertable") and v.get("publico") and not v.get("bloqueado_co"))
 
     for vid, a in aprobados.items():
-        if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo"):
+        if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo") and not a["tituloId"].startswith("juego-"):
             publicar(a["tituloId"], vid, a.get("canal", ""), a["idioma"])
     for tid, lista in avances_previos.items():
         for a in lista:
@@ -392,7 +414,9 @@ def main() -> int:
                      if c.get("tipo") == "videojuegos" and c.get("confianza") == "alta"]
     carat_prox = previo.get("_caratulasProx", {})
     try:
-        juegos, carat_prox = proximos_juegos(canales_juego, verificar_videos, carat_prox) if clave else ([], carat_prox)
+        juegos, carat_prox, pend_juegos = (proximos_juegos(canales_juego, verificar_videos, carat_prox, aprobados,
+                                                           idioma_hablado) if clave else ([], carat_prox, []))
+        pendientes += pend_juegos
     except Exception as error:   # se conserva la última lista válida, sin los ya lanzados
         print(f"Próximos videojuegos no disponibles ({error}); se conserva la lista anterior.")
         juegos = [j for j in previo.get("upcomingGames", []) if j.get("releaseDate", "") > HOY.isoformat()]
