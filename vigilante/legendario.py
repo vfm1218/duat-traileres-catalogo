@@ -11,6 +11,7 @@ solo se aceptan vídeos insertables de canales oficiales. Español latino confir
 Los títulos legendarios no se retiran por fecha; solo se retiran avances que dejan de estar disponibles.
 """
 from __future__ import annotations
+import html
 import json
 import os
 import re
@@ -28,6 +29,9 @@ DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
                      r"mod|parodia|parody|explicad[oa]|explained|ending|final|lore|momentos|top \d+)\b", re.I)
+# Versiones regionales no latinas publicadas por las editoras (Ubisoft etiqueta [ES]=España, [DE], [FR]...).
+REGION_NO_LATINA = re.compile(r"\[(es|de|fr|it|uk|ru|pl|jp|nl|br|pt|au|europe|eu|north america|na|us)\]|"
+                              r"\b(castellano|espa[nñ]a)\b", re.I)
 CLASES = {
     "videojuegos": {"Q7889", "Q4393107", "Q21125433", "Q865493", "Q1755420"},
     "cine": {"Q11424", "Q202866", "Q24862", "Q1257444", "Q229390", "Q20650540"},
@@ -86,12 +90,12 @@ def etiquetas(qids: set[str]) -> dict[str, str]:
 def caratula(pagina: str) -> tuple[str, str] | None:
     """Carátula o póster del cuadro de información del artículo de Wikipedia en inglés (archivo identificado)."""
     api = "https://en.wikipedia.org/w/api.php?"
-    q = urllib.parse.urlencode({"action": "query", "titles": pagina, "prop": "pageimages", "piprop": "name",
+    # pageimages excluye imágenes no libres (carátulas): se lee el campo image del cuadro de información.
+    q = urllib.parse.urlencode({"action": "parse", "page": pagina, "prop": "wikitext", "section": 0,
                                 "redirects": 1, "format": "json"})
-    for p in json.loads(obtener(api + q)).get("query", {}).get("pages", {}).values():
-        nombre = p.get("pageimage")
-        if not nombre:
-            continue
+    texto = json.loads(obtener(api + q)).get("parse", {}).get("wikitext", {}).get("*", "")
+    m = re.search(r"\|\s*image\s*=\s*(?:\[\[(?:File|Image):)?([^|\n}\]]+\.(?:jpe?g|png|webp))", texto, re.I)
+    for nombre in ([m.group(1).strip().replace(" ", "_")] if m else []):
         q = urllib.parse.urlencode({"action": "query", "titles": f"File:{nombre}", "prop": "imageinfo",
                                     "iiprop": "url", "format": "json"})
         for f in json.loads(obtener(api + q)).get("query", {}).get("pages", {}).values():
@@ -107,7 +111,7 @@ def buscar(consulta: str, clave: str) -> list[dict]:
     salida = []
     for it in json.loads(obtener(f"https://www.googleapis.com/youtube/v3/search?{q}")).get("items", []):
         sn = it.get("snippet", {})
-        salida.append({"id": it.get("id", {}).get("videoId", ""), "titulo": sn.get("title", ""),
+        salida.append({"id": it.get("id", {}).get("videoId", ""), "titulo": html.unescape(sn.get("title", "")),
                        "canal": sn.get("channelId", ""), "publicado": sn.get("publishedAt", "")[:10]})
     return [s for s in salida if re.fullmatch(r"[A-Za-z0-9_-]{11}", s["id"])]
 
@@ -192,16 +196,25 @@ def main() -> int:
                 if not AVANCE.search(r["titulo"]) and not re.search(r"\b(intro|cinem[aá]tic[oa]|cinematic|opening)\b",
                                                                     r["titulo"], re.I):
                     continue
-                if EXCLUIR.search(r["titulo"]) or not coincide(r["titulo"], [t["titulo"], f.get("tituloEs", "")]):
+                if EXCLUIR.search(r["titulo"]) or REGION_NO_LATINA.search(r["titulo"]):
                     continue
-                candidatos[r["id"]] = {"videoId": r["id"], "tituloId": t["id"], "titulo": r["titulo"],
+                # Se asigna al título de la saga con el nombre más largo contenido en el vídeo; con nombres iguales
+                # (God of War 2005/2018, Resident Evil 4 2005/2023) gana el año más cercano a la publicación.
+                saga = [x for x in titulos if x["col"] is t["col"]]
+                aciertos = [x for x in saga if coincide(r["titulo"], [x["titulo"], fichas.get(x["id"], {}).get("tituloEs", "")])]
+                if not aciertos:
+                    continue
+                pub = int(r["publicado"][:4] or 0)
+                mejor = max(aciertos, key=lambda x: (len(normal(x["titulo"])), -abs(x["anio"] - pub)))
+                candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
                                        "canal": latinos.get(r["canal"]) or originales.get(r["canal"]),
                                        "canalTipo": "latino" if r["canal"] in latinos else "original",
                                        "publicado": r["publicado"],
                                        "enlace": f"https://www.youtube.com/watch?v={r['id']}"}
 
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
-    ids = sorted((set(candidatos) | set(aprobados) | {a for v in avances_previos.values() for a in v}) - bloqueados)
+    ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
+                 - bloqueados)
     verif = verificar_videos(ids) if (ids and clave) else {}
     avances: dict[str, list[dict]] = {}
     pendientes = []
@@ -223,13 +236,14 @@ def main() -> int:
             if disponible(a["youtubeId"]) and a["youtubeId"] not in bloqueados:
                 publicar(tid, a["youtubeId"], a["channel"], a["audio"])
     for vid, c in candidatos.items():
-        if vid in aprobados or not disponible(vid):
+        if vid in aprobados or not disponible(vid) or REGION_NO_LATINA.search(c["titulo"]) or EXCLUIR.search(c["titulo"]):
             continue
         v = verif[vid]
         latino = idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
         if c["canalTipo"] == "latino" and latino is True:
             publicar(c["tituloId"], vid, c["canal"], "es-419")
-        elif latino is not False or c["canalTipo"] == "original":
+        elif latino is None and (v.get("audio", "") in ("", "zxx", "es") or c["canalTipo"] == "latino"):
+            # Sin idioma declarado o «zxx» (sin contenido lingüístico): posible avance sin diálogo -> escucha.
             pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
                                "motivo": "canal original: escuchar si es un avance sin diálogo o tiene versión latina"
                                if c["canalTipo"] == "original" else "idioma sin confirmar"})
