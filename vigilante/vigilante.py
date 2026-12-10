@@ -39,7 +39,7 @@ CINE_COLOMBIA = "https://www.cinecolombia.com/films/?vista=estrenos"
 
 AVANCE = re.compile(r"\b(tr[aá]iler|trailer|teaser|avance|adelanto|spot)\b", re.I)
 LATINO = re.compile(r"\b(doblad[oa]|doblaje|espa[nñ]ol latino|latino)\b", re.I)
-NO_LATINO = re.compile(r"\b(subtitulad[oa]|legendado|dublado|castellano|\[es\]|english|vose|vos)\b", re.I)
+NO_LATINO = re.compile(r"\b(subtitulad[oa]|legendado|dublado|castellano|\[es\]|english|vose|vos|sub)\b", re.I)
 
 
 # ---------------------------------------------------------------- utilidades
