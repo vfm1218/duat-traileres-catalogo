@@ -124,7 +124,7 @@ def coincide(video: str, nombres: list[str]) -> bool:
 
 def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple[list[dict], dict]:
     """Próximos videojuegos: fechas de Wikidata (CC0, uso comercial libre) con precisión de día y al menos
-    8 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
+    4 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
     (playlistItems, ~4 unidades por canal). Solo se publican juegos con avance en español latino confirmado."""
     hasta = (HOY + __import__("datetime").timedelta(days=400)).isoformat()
     sparql = f"""SELECT ?g ?en ?es ?wp ?d (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?plats)
@@ -136,7 +136,7 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple
       OPTIONAL {{ ?wpa schema:about ?g; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?wp }}
       OPTIONAL {{ ?g wdt:P400/rdfs:label ?pl FILTER(lang(?pl)="en") }}
       OPTIONAL {{ ?g wdt:P178/rdfs:label ?dv FILTER(lang(?dv)="en") }}
-    }} GROUP BY ?g ?en ?es ?wp ?d HAVING(?n >= 8) ORDER BY ?d LIMIT 300"""
+    }} GROUP BY ?g ?en ?es ?wp ?d HAVING(?n >= 4) ORDER BY ?d LIMIT 300"""
     filas = json.loads(obtener("https://query.wikidata.org/sparql?" + urllib.parse.urlencode(
         {"query": sparql, "format": "json"}), 60))["results"]["bindings"]
     juegos: dict[str, dict] = {}
