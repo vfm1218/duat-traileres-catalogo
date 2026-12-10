@@ -40,6 +40,9 @@ CINE_COLOMBIA = "https://www.cinecolombia.com/films/?vista=estrenos"
 AVANCE = re.compile(r"\b(tr[aá]iler|trailer|teaser|avance|adelanto|spot)\b", re.I)
 LATINO = re.compile(r"\b(doblad[oa]|doblaje|espa[nñ]ol latino|latino)\b", re.I)
 NO_LATINO = re.compile(r"\b(subtitulad[oa]|legendado|dublado|castellano|\[es\]|english|vose|vos|sub)\b", re.I)
+# Declaraciones explícitas del editor en la descripción (metadato, no prueba del audio).
+DESC_LATINO = re.compile(r"(doblad[oa] al espa[nñ]ol latino|doblaje latino|en espa[nñ]ol latino|audio latino)", re.I)
+DESC_NO_LATINO = re.compile(r"\b(subtitulad[oa]|con subt[ií]tulos|versi[oó]n original|castellano)\b", re.I)
 
 
 # ---------------------------------------------------------------- utilidades
@@ -157,6 +160,7 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
                     "publico": it.get("status", {}).get("privacyStatus") == "public",
                     "bloqueado_co": bloqueado,
                     "audio": it.get("snippet", {}).get("defaultAudioLanguage", ""),
+                    "desc": it.get("snippet", {}).get("description", "")[:1500],
                 }
         audios: dict[str, int] = {}
         for d in datos.values():
@@ -173,13 +177,19 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
     return datos
 
 
-def idioma_latino(titulo: str, audio: str) -> bool | None:
+def idioma_latino(titulo: str, audio: str, desc: str = "") -> bool | None:
     """True = español latino confirmado; False = descartado; None = dudoso."""
     if NO_LATINO.search(titulo):
         return False
     if audio.lower() in ("es-419", "es-mx", "es-us", "es-co"):
         return True
     if LATINO.search(titulo):
+        return True
+    a = audio.lower()
+    if a and not a.startswith("es"):
+        return False  # el editor declara otro idioma de audio (inglés, japonés...)
+    # Audio «es» genérico o sin dato: solo una declaración explícita del editor en la descripción lo confirma.
+    if DESC_LATINO.search(desc) and not DESC_NO_LATINO.search(desc):
         return True
     return None
 
@@ -337,7 +347,7 @@ def main() -> int:
         v, canal = verif.get(c["id"], {}), c["canal"]
         if not (v.get("insertable") and v.get("publico")) or v.get("bloqueado_co"):
             continue
-        latino = idioma_latino(c["titulo"], v.get("audio", ""))
+        latino = True if c["id"] in aprobados else idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
         if latino is False:
             continue
         pelicula = None

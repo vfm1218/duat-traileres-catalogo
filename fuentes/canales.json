@@ -12,6 +12,8 @@
     {"nombre": "Crunchyroll en Español", "id": "UC-5MT-BUxTzkPTWMediyV0w", "tipo": "anime", "confianza": "alta"},
     {"nombre": "DreamWorks Latino", "id": "UCQLUjG--DyCkh-c-d82s0Qw", "tipo": "cine", "confianza": "revision"},
     {"nombre": "PlayStation Latinoamérica", "id": "UCUu0hZGJCnM5CpWH292hxLg", "tipo": "videojuegos", "confianza": "alta"},
-    {"nombre": "Xbox Latinoamérica", "id": "UCwZiBBPfl_6WacHjuu1jlHw", "tipo": "videojuegos", "confianza": "alta"}
+    {"nombre": "Xbox Latinoamérica", "id": "UCCsJ6ogHmbdhujwyhd70KHg", "tipo": "videojuegos", "confianza": "alta"},
+    {"nombre": "Ubisoft Latinoamérica", "id": "UCOp7phdLDpnUKjBb6ZE0kDA", "tipo": "videojuegos", "confianza": "alta"},
+    {"nombre": "Capcom LATAM", "id": "UCJitN7NMiAUVRdUeLBU04Cw", "tipo": "videojuegos", "confianza": "alta"}
   ]
 }
