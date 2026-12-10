@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
@@ -33,6 +33,14 @@ jobs:
           CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python vigilante/vigilante.py
+      - name: Colecciones legendarias y categorías (no bloquea el catálogo)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python vigilante/legendario.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:
