@@ -112,7 +112,26 @@ def estrenos_cine_colombia() -> list[dict]:
 
 # ---------------------------------------------------------------- YouTube
 def videos_canal(canal_id: str) -> list[dict]:
-    xml = obtener(f"https://www.youtube.com/feeds/videos.xml?channel_id={canal_id}")
+    """Con YT_API_KEY recorre la lista de subidas del canal (hasta 200 vídeos, 1 unidad por cada 50);
+    sin clave usa el feed RSS público (solo los 15 más recientes)."""
+    clave = os.environ.get("YT_API_KEY", "").strip()
+    if clave and canal_id.startswith("UC"):
+        salida, token = [], ""
+        for _ in range(4):
+            q = {"part": "snippet", "playlistId": "UU" + canal_id[2:], "maxResults": 50, "key": clave}
+            if token:
+                q["pageToken"] = token
+            r = json.loads(obtener("https://www.googleapis.com/youtube/v3/playlistItems?" + urllib.parse.urlencode(q)))
+            for it in r.get("items", []):
+                sn = it.get("snippet", {})
+                vid = sn.get("resourceId", {}).get("videoId", "")
+                if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                    salida.append({"id": vid, "titulo": sn.get("title", ""), "publicado": sn.get("publishedAt", "")})
+            token = r.get("nextPageToken", "")
+            if not token:
+                break
+        return salida
+    xml =obtener(f"https://www.youtube.com/feeds/videos.xml?channel_id={canal_id}")
     ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
     salida = []
     for e in ET.fromstring(xml).findall("a:entry", ns):
@@ -139,7 +158,12 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
                     "bloqueado_co": bloqueado,
                     "audio": it.get("snippet", {}).get("defaultAudioLanguage", ""),
                 }
+        audios: dict[str, int] = {}
+        for d in datos.values():
+            audios[d["audio"] or "sin dato"] = audios.get(d["audio"] or "sin dato", 0) + 1
+        print(f"Verificación: YouTube Data API v3 · {len(datos)}/{len(ids)} vídeos · defaultAudioLanguage {audios}")
         return datos
+    print(f"Verificación: oEmbed público (sin YT_API_KEY) · {len(ids)} vídeos")
     for vid in ids:
         try:
             obtener(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={vid}", 15)
@@ -307,6 +331,8 @@ def main() -> int:
     verif = verificar_videos(ids) if ids else {}
 
     videos: dict[str, list[dict]] = {}
+    consultas_juego = [0]
+    print(f"Candidatos de canales oficiales: {len(candidatos)}")
     for c in candidatos:
         v, canal = verif.get(c["id"], {}), c["canal"]
         if not (v.get("insertable") and v.get("publico")) or v.get("bloqueado_co"):
@@ -324,6 +350,10 @@ def main() -> int:
                 continue
         if pelicula is None and canal.get("tipo") == "videojuegos":
             nombre = c["titulo"].split("|")[0].split(" - ")[0].strip()
+            # Con 200 subidas por canal, Wikidata solo se consulta para avances latinos (máx. 40 por ejecución).
+            if not latino or consultas_juego[0] >= 40:
+                continue
+            consultas_juego[0] += 1
             fecha = fecha_videojuego(nombre)
             if fecha and latino:
                 fid = "juego-" + slug(nombre)
@@ -341,6 +371,7 @@ def main() -> int:
             continue  # avance de algo que no está en la cartelera colombiana
         if latino is None or canal.get("confianza") != "alta":
             pendientes.append({"videoId": c["id"], "titulo": c["titulo"], "filmId": pelicula["filmId"],
+                               "audioMetadato": v.get("audio", "") or "sin dato",
                                "motivo": "idioma sin confirmar" if latino is None else "canal en revisión"})
             continue
         videos.setdefault(pelicula["filmId"], []).append({
