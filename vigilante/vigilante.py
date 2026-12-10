@@ -158,6 +158,7 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
                 datos[it["id"]] = {
                     "insertable": it.get("status", {}).get("embeddable", False),
                     "publico": it.get("status", {}).get("privacyStatus") == "public",
+                    "infantil": bool(it.get("status", {}).get("madeForKids")),
                     "bloqueado_co": bloqueado,
                     "audio": it.get("snippet", {}).get("defaultAudioLanguage", ""),
                     "desc": it.get("snippet", {}).get("description", "")[:1500],
@@ -444,6 +445,11 @@ def main() -> int:
     (SALIDA / "catalogo.json.sig").write_text(firmar(datos), encoding="ascii")
     (SALIDA / "pendientes.json").write_text(json.dumps({"generated": manifiesto["generated"], "pendientes": pendientes},
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
+    # Política III.E.4.j: vídeos «Made for Kids» publicados; la app debe desactivar el seguimiento en ellos.
+    infantiles = sorted(v for v in usados if verif.get(v, {}).get("infantil"))
+    (SALIDA / "infantiles.json").write_text(json.dumps({"generated": manifiesto["generated"], "madeForKids": infantiles}),
+                                            encoding="utf-8")
+    print(f"Avances «Made for Kids» publicados: {len(infantiles)}")
     (SALIDA / ".nojekyll").write_text("")
     (SALIDA / "index.html").write_text(
         "<!doctype html><meta charset=utf-8><title>Catálogo DUAT TRÁILERES</title>"
