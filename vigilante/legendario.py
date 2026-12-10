@@ -156,11 +156,15 @@ def main() -> int:
                             "titulo": nombre, "anio": anio})
     nuevas = 0
     for t in titulos:
-        if t["id"] in fichas or nuevas >= MAX_FICHAS:
+        previa = fichas.get(t["id"])
+        sin_caratula = previa and previa.get("wikipediaEn") and not previa.get("poster") and not previa.get("_sinCaratula")
+        if (previa and not sin_caratula) or nuevas >= MAX_FICHAS:
             continue
         nuevas += 1
         try:
-            f = ficha_wikidata(t["titulo"], t["anio"], t["col"]["categoria"]) or {"wikidata": "", "_ids": {}}
+            f = previa if sin_caratula else (ficha_wikidata(t["titulo"], t["anio"], t["col"]["categoria"])
+                                             or {"wikidata": "", "_ids": {}})
+            f["_sinCaratula"] = bool(sin_caratula)  # un solo reintento de carátula por título
             if f.get("wikipediaEn"):
                 hallada = caratula(f["wikipediaEn"])
                 if hallada:
