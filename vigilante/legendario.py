@@ -25,7 +25,7 @@ from vigilante import (AVANCE, FUENTES, HOY, PAGES_URL, SALIDA, firmar, idioma_l
 
 MAX_BUSQUEDAS = int(os.environ.get("LEGENDARIO_BUSQUEDAS", "10"))   # 10 x 100 = 1 000 unidades por ejecución
 MAX_FICHAS = 20
-MAX_ASR = 10            # captions.list: 10 x 50 = 500 unidades por ejecución
+MAX_ASR = int(os.environ.get("LEGENDARIO_ASR", "10"))   # captions.list: 10 x 50 = 500 unidades por ejecución
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
@@ -122,29 +122,45 @@ def coincide(video: str, nombres: list[str]) -> bool:
     return any(n and len(n) >= 4 and n in v for n in (normal(x) for x in nombres))
 
 
+def coincide_juego(video: str, nombres: list[str]) -> bool:
+    """Coincidencia estricta para próximos juegos (nombres cortos como «Squad» o «Fable»): palabra completa y,
+    si el nombre tiene una sola palabra, al inicio del título del vídeo (evita «Suicide Squad» -> «Squad»)."""
+    v = normal(video)
+    for n in (normal(x) for x in nombres):
+        if not n or len(n) < 4:
+            continue
+        m = re.search(r"(?<![a-z0-9])" + re.escape(n) + r"(?![a-z0-9])", v)
+        if m and (" " in n or m.start() == 0):
+            return True
+    return False
+
+
 def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple[list[dict], dict]:
     """Próximos videojuegos: fechas de Wikidata (CC0, uso comercial libre) con precisión de día y al menos
     4 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
     (playlistItems, ~4 unidades por canal). Solo se publican juegos con avance en español latino confirmado."""
+    # Precisión 11 = día (cuenta regresiva), 10 = mes, 9 = año (anunciado: «2027», sin cuenta regresiva).
     hasta = (HOY + __import__("datetime").timedelta(days=400)).isoformat()
-    sparql = f"""SELECT ?g ?en ?es ?wp ?d (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?plats)
+    sparql = f"""SELECT ?g ?en ?es ?wp ?d ?pr (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?plats)
       (GROUP_CONCAT(DISTINCT ?dv;separator="|") AS ?devs) (COUNT(DISTINCT ?sl) AS ?n) WHERE {{
       ?g wdt:P31 wd:Q7889; p:P577 ?st. ?st psv:P577 [wikibase:timeValue ?d; wikibase:timePrecision ?pr].
-      FILTER(?pr >= 11 && ?d > "{HOY.isoformat()}T00:00:00Z"^^xsd:dateTime && ?d < "{hasta}T00:00:00Z"^^xsd:dateTime)
+      FILTER(?pr >= 9 && ?d > "{HOY.isoformat()}T00:00:00Z"^^xsd:dateTime && ?d < "{hasta}T00:00:00Z"^^xsd:dateTime)
       ?sl schema:about ?g. ?g rdfs:label ?en FILTER(lang(?en)="en")
       OPTIONAL {{ ?g rdfs:label ?es FILTER(lang(?es)="es") }}
       OPTIONAL {{ ?wpa schema:about ?g; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?wp }}
       OPTIONAL {{ ?g wdt:P400/rdfs:label ?pl FILTER(lang(?pl)="en") }}
       OPTIONAL {{ ?g wdt:P178/rdfs:label ?dv FILTER(lang(?dv)="en") }}
-    }} GROUP BY ?g ?en ?es ?wp ?d HAVING(?n >= 4) ORDER BY ?d LIMIT 300"""
+    }} GROUP BY ?g ?en ?es ?wp ?d ?pr HAVING(?n >= 4) ORDER BY DESC(?pr) ?d LIMIT 300"""
     filas = json.loads(obtener("https://query.wikidata.org/sparql?" + urllib.parse.urlencode(
         {"query": sparql, "format": "json"}), 60))["results"]["bindings"]
     juegos: dict[str, dict] = {}
     for b in filas:
         qid = b["g"]["value"].rsplit("/", 1)[-1]
-        if qid not in juegos:   # la primera fecha futura (ORDER BY ?d)
+        if qid not in juegos:   # la fecha futura más precisa y, a igual precisión, la primera
+            pr = int(b["pr"]["value"])
             juegos[qid] = {"wikidata": qid, "title": b["en"]["value"], "titleEs": b.get("es", {}).get("value", ""),
-                           "releaseDate": b["d"]["value"][:10], "wikipediaEn": b.get("wp", {}).get("value", ""),
+                           "releaseDate": b["d"]["value"][:{11: 10, 10: 7}.get(pr, 4)],
+                           "releasePrecision": {11: "day", 10: "month"}.get(pr, "year"), "wikipediaEn": b.get("wp", {}).get("value", ""),
                            "platforms": [p for p in b.get("plats", {}).get("value", "").split("|") if p],
                            "developer": [p for p in b.get("devs", {}).get("value", "").split("|") if p]}
     from vigilante import videos_canal
@@ -158,7 +174,7 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple
     for v in videos:
         if not AVANCE.search(v["titulo"]) or EXCLUIR.search(v["titulo"]) or REGION_NO_LATINA.search(v["titulo"]):
             continue
-        aciertos = [j for j in juegos.values() if coincide(v["titulo"], [j["title"], j["titleEs"]])
+        aciertos = [j for j in juegos.values() if coincide_juego(v["titulo"], [j["title"], j["titleEs"]])
                     and len(normal(j["title"])) >= 5]
         if aciertos:
             j = max(aciertos, key=lambda x: len(normal(x["title"])))

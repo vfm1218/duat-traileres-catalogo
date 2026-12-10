@@ -1,9 +1,20 @@
 name: Catálogo DUAT TRÁILERES
 
+# Programación resistente: GitHub puede retrasar u omitir ejecuciones programadas (el 10-dic omitió tres seguidas).
+# Se comprueba cada hora en dos minutos distintos y solo se publica si el catálogo tiene 5 h 40 min o más,
+# así se mantienen unas 4 publicaciones al día y cualquier ejecución omitida se recupera en la hora siguiente.
 on:
   schedule:
-    - cron: "17 */6 * * *"   # cada seis horas
+    - cron: "17 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
+    inputs:
+      busquedas:
+        description: "Búsquedas legendarias (100 unidades cada una)"
+        default: "10"
+      asr:
+        description: "Consultas de idioma hablado ASR (50 unidades cada una)"
+        default: "10"
 
 permissions:
   contents: read
@@ -15,36 +26,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  comprobar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 3
+    outputs:
+      publicar: ${{ steps.edad.outputs.publicar }}
+    steps:
+      - id: edad
+        env:
+          EVENTO: ${{ github.event_name }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          if [ "$EVENTO" != "schedule" ]; then echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          generado=$(curl -fsS --max-time 30 "$PAGES_URL/catalogo.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["generated"])' || echo "")
+          if [ -z "$generado" ]; then echo "Catálogo no legible: se publica"; echo "publicar=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          edad=$(( ( $(date -u +%s) - $(date -u -d "$generado" +%s) ) / 60 ))
+          echo "Catálogo publicado hace $edad min ($generado)"
+          if [ "$edad" -ge 340 ]; then echo "publicar=true" >> "$GITHUB_OUTPUT"; else echo "publicar=false" >> "$GITHUB_OUTPUT"; fi
+
+  publicar:
+    needs: comprobar
+    if: needs.comprobar.outputs.publicar == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
+    env:
+      YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+      PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      LEGENDARIO_BUSQUEDAS: ${{ inputs.busquedas || '10' }}
+      LEGENDARIO_ASR: ${{ inputs.asr || '10' }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install --disable-pip-version-check cryptography==44.0.0
+      # Si el vigilante principal falla, el trabajo se detiene y Pages conserva el último catálogo válido.
       - name: Vigilante (descubre, verifica, firma)
-        env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}
-          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
-          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python vigilante/vigilante.py
+      # Si falla el legendario, se publica el catálogo nuevo con la última colección legendaria firmada.
+      # Si tampoco se puede recuperar esa colección, no se despliega nada.
       - name: Colecciones legendarias y categorías (no bloquea el catálogo)
-        continue-on-error: true
-        timeout-minutes: 10
-        env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}
-          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
-          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
-          python vigilante/legendario.py || { for f in legendario.json legendario.json.sig legendario-pendientes.json; do curl -fsS "$PAGES_URL/$f" -o "salida/$f" || true; done; echo "Se conserva la última colección legendaria válida"; exit 1; }
+          if ! python vigilante/legendario.py; then
+            for f in legendario.json legendario.json.sig legendario-pendientes.json; do
+              curl -fsS --retry 3 "$PAGES_URL/$f" -o "salida/$f" || { echo "::error::No se pudo recuperar $f"; exit 1; }
+            done
+            echo "::warning::Legendario falló: se conserva la última colección legendaria válida"
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:
           path: salida
+      # Un fallo transitorio de GitHub al desplegar se reintenta una vez; si persiste, la siguiente hora lo recupera.
       - id: despliegue
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - id: reintento
+        if: steps.despliegue.outcome == 'failure'
+        run: sleep 60
+      - if: steps.despliegue.outcome == 'failure'
         uses: actions/deploy-pages@v4
