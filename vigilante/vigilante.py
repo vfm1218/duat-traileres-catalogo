@@ -385,7 +385,7 @@ def main() -> int:
         if pelicula is None:
             continue  # avance de algo que no está en la cartelera colombiana
         if latino is None or canal.get("confianza") != "alta":
-            pendientes.append({"videoId": c["id"], "titulo": c["titulo"], "filmId": pelicula["filmId"],
+            pendientes.append({"videoId": c["id"], "titulo": c["titulo"], "filmId": pelicula["filmId"], "canal": canal["nombre"],
                                "audioMetadato": v.get("audio", "") or "sin dato",
                                "motivo": "idioma sin confirmar" if latino is None else "canal en revisión"})
             continue
