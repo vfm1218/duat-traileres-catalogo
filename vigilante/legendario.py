@@ -425,6 +425,11 @@ def main() -> int:
     except Exception as error:   # se conserva la última lista válida, sin los ya lanzados
         print(f"Próximos videojuegos no disponibles ({error}); se conserva la lista anterior.")
         juegos = [j for j in previo.get("upcomingGames", []) if j.get("releaseDate", "") > HOY.isoformat()]
+    # Sin duplicados entre módulos: un juego ya presente en catalogo.json (por avance o por título) no se repite.
+    ids_cat = {r.get("youtubeId") for r in catalogo.get("trailers", []) if r.get("youtubeId")}
+    titulos_cat = {normal(r.get("title", "")) for r in catalogo.get("trailers", []) if r.get("releaseKind") == "game"}
+    juegos = [j for j in juegos if normal(j["title"]) not in titulos_cat and normal(j.get("titleEs", "")) not in titulos_cat
+              and not any(a["youtubeId"] in ids_cat for a in j.get("trailers", []))]
     import datetime as dt
     ahora = dt.datetime.now(dt.timezone.utc)
     manifiesto = {"version": 3, "revision": int(ahora.strftime("%Y%m%d%H%M")), "region": "CO",
