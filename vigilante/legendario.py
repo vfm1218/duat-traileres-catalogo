@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vigilante import (AVANCE, FUENTES, HOY, PAGES_URL, SALIDA, firmar, idioma_latino, leer_json, normal,  # noqa: E402
                        obtener, slug, verificar_videos)
 
-MAX_BUSQUEDAS = int(os.environ.get("LEGENDARIO_BUSQUEDAS", "15"))   # 15 x 100 = 1 500 unidades por ejecución
+MAX_BUSQUEDAS = int(os.environ.get("LEGENDARIO_BUSQUEDAS", "10"))   # 10 x 100 = 1 000 unidades por ejecución
 MAX_FICHAS = 20
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
