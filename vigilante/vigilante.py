@@ -210,6 +210,10 @@ def fecha_videojuego(nombre: str) -> str | None:
             fechas = sorted(c["mainsnak"]["datavalue"]["value"]["time"][1:11] for c in claims.get("P577", [])
                             if c["mainsnak"].get("datavalue") and c["mainsnak"]["datavalue"]["value"].get("precision", 0) >= 11)
             futuras = [f for f in fechas if f > HOY.isoformat()]
+            todas = [c["mainsnak"]["datavalue"]["value"]["time"][1:11] for c in claims.get("P577", [])
+                     if c["mainsnak"].get("datavalue")]
+            if any(f <= HOY.isoformat() for f in todas):
+                return None   # ya lanzado en alguna plataforma o en acceso anticipado: no es un próximo lanzamiento
             if futuras:
                 return futuras[0]
     except Exception:
