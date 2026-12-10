@@ -286,7 +286,10 @@ def main() -> int:
             ultima = busquedas.get(t["bid"], "")
             if hechas >= MAX_BUSQUEDAS:
                 break
-            if ultima and (HOY - __import__("datetime").date.fromisoformat(ultima)).days < DIAS_REBUSQUEDA:
+            # `rebuscarDesde` (fuentes/legendario.json): {categoria: fecha ISO}. Repite una vez las búsquedas anteriores
+            # a esa fecha, por ejemplo tras corregir el identificador de un canal oficial.
+            forzar = ultima and ultima < semilla.get("rebuscarDesde", {}).get(t["col"]["categoria"], "")
+            if ultima and not forzar and (HOY - __import__("datetime").date.fromisoformat(ultima)).days < DIAS_REBUSQUEDA:
                 continue
             f = fichas.get(t["id"], {})
             consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler"]

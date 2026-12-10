@@ -11,8 +11,8 @@
     {"nombre": "Diamond Films Latam", "id": "UCaFEAxeTC-Y_0AFthe0Xmwg", "tipo": "cine", "confianza": "alta"},
     {"nombre": "Crunchyroll en Español", "id": "UC-5MT-BUxTzkPTWMediyV0w", "tipo": "anime", "confianza": "alta"},
     {"nombre": "DreamWorks Latino", "id": "UCQLUjG--DyCkh-c-d82s0Qw", "tipo": "cine", "confianza": "revision"},
-    {"nombre": "PlayStation Latinoamérica", "id": "UCUu0hZGJCnM5CpWH292hxLg", "tipo": "videojuegos", "confianza": "alta"},
-    {"nombre": "Xbox Latinoamérica", "id": "UCCsJ6ogHmbdhujwyhd70KHg", "tipo": "videojuegos", "confianza": "alta"},
+    {"nombre": "PlayStation Latinoamérica", "id": "UCvAaEWzVQuyzJLPaDWmsVWQ", "tipo": "videojuegos", "confianza": "alta", "verificacion": "Enlazado desde blog.latam.playstation.com (youtube.com/user/LatamPlayStation) · 10-dic-2026. Sustituye a UCUu0hZGJCnM5CpWH292hxLg, inactivo desde 2023"},
+    {"nombre": "XBOX México", "id": "UCLSVSiseuX9UrEtEKbciiEg", "tipo": "videojuegos", "confianza": "alta", "verificacion": "Enlazado desde xbox.com/es-MX (youtube.com/user/xboxmexico) · 10-dic-2026. Sustituye a UCCsJ6ogHmbdhujwyhd70KHg (Xbox Latinoamérica), inactivo desde 2017 y con 844 suscriptores"},
     {"nombre": "Ubisoft Latinoamérica", "id": "UCOp7phdLDpnUKjBb6ZE0kDA", "tipo": "videojuegos", "confianza": "alta"},
     {"nombre": "Capcom LATAM", "id": "UCJitN7NMiAUVRdUeLBU04Cw", "tipo": "videojuegos", "confianza": "alta"}
   ]

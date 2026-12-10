@@ -1,4 +1,5 @@
 {
+  "rebuscarDesde": {"videojuegos": "2026-12-11"},
   "nota": "Colecciones legendarias de DUAT TRÁILERES (cine, videojuegos, anime). Los títulos y años son semillas: el vigilante verifica año, estudio, plataformas, género y clasificación en Wikidata, y busca avances solo en canales oficiales. 'aprobados' fija avances escuchados por el propietario (idioma es-419 o sin-dialogo). 'bloqueados' los excluye. Nunca se aprueba otro idioma.",
   "canales_originales": [
     {"nombre": "PlayStation", "id": "UC-2Y8dQb0S6DtpxNgAKoJKA"},
