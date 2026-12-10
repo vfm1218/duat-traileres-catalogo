@@ -40,7 +40,8 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-        run: python vigilante/legendario.py
+        run: |
+          python vigilante/legendario.py || { for f in legendario.json legendario.json.sig legendario-pendientes.json; do curl -fsS "$PAGES_URL/$f" -o "salida/$f" || true; done; echo "Se conserva la última colección legendaria válida"; exit 1; }
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:

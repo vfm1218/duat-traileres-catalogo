@@ -25,6 +25,7 @@ from vigilante import (AVANCE, FUENTES, HOY, PAGES_URL, SALIDA, firmar, idioma_l
 
 MAX_BUSQUEDAS = int(os.environ.get("LEGENDARIO_BUSQUEDAS", "10"))   # 10 x 100 = 1 000 unidades por ejecución
 MAX_FICHAS = 20
+MAX_ASR = 10            # captions.list: 10 x 50 = 500 unidades por ejecución
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
@@ -121,6 +122,69 @@ def coincide(video: str, nombres: list[str]) -> bool:
     return any(n and len(n) >= 4 and n in v for n in (normal(x) for x in nombres))
 
 
+def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict) -> tuple[list[dict], dict]:
+    """Próximos videojuegos: fechas de Wikidata (CC0, uso comercial libre) con precisión de día y al menos
+    8 artículos de Wikipedia (relevancia), cruzadas con las subidas de los canales latinos oficiales de videojuegos
+    (playlistItems, ~4 unidades por canal). Solo se publican juegos con avance en español latino confirmado."""
+    hasta = (HOY + __import__("datetime").timedelta(days=400)).isoformat()
+    sparql = f"""SELECT ?g ?en ?es ?wp ?d (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?plats)
+      (GROUP_CONCAT(DISTINCT ?dv;separator="|") AS ?devs) (COUNT(DISTINCT ?sl) AS ?n) WHERE {{
+      ?g wdt:P31 wd:Q7889; p:P577 ?st. ?st psv:P577 [wikibase:timeValue ?d; wikibase:timePrecision ?pr].
+      FILTER(?pr >= 11 && ?d > "{HOY.isoformat()}T00:00:00Z"^^xsd:dateTime && ?d < "{hasta}T00:00:00Z"^^xsd:dateTime)
+      ?sl schema:about ?g. ?g rdfs:label ?en FILTER(lang(?en)="en")
+      OPTIONAL {{ ?g rdfs:label ?es FILTER(lang(?es)="es") }}
+      OPTIONAL {{ ?wpa schema:about ?g; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?wp }}
+      OPTIONAL {{ ?g wdt:P400/rdfs:label ?pl FILTER(lang(?pl)="en") }}
+      OPTIONAL {{ ?g wdt:P178/rdfs:label ?dv FILTER(lang(?dv)="en") }}
+    }} GROUP BY ?g ?en ?es ?wp ?d HAVING(?n >= 8) ORDER BY ?d LIMIT 300"""
+    filas = json.loads(obtener("https://query.wikidata.org/sparql?" + urllib.parse.urlencode(
+        {"query": sparql, "format": "json"}), 60))["results"]["bindings"]
+    juegos: dict[str, dict] = {}
+    for b in filas:
+        qid = b["g"]["value"].rsplit("/", 1)[-1]
+        if qid not in juegos:   # la primera fecha futura (ORDER BY ?d)
+            juegos[qid] = {"wikidata": qid, "title": b["en"]["value"], "titleEs": b.get("es", {}).get("value", ""),
+                           "releaseDate": b["d"]["value"][:10], "wikipediaEn": b.get("wp", {}).get("value", ""),
+                           "platforms": [p for p in b.get("plats", {}).get("value", "").split("|") if p],
+                           "developer": [p for p in b.get("devs", {}).get("value", "").split("|") if p]}
+    from vigilante import videos_canal
+    videos = []
+    for canal in canales_juego:
+        try:
+            videos += [{**v, "canal": canal["nombre"]} for v in videos_canal(canal["id"])]
+        except Exception as error:
+            print(f"Canal {canal['nombre']} no disponible: {error}")
+    enlaces: dict[str, list[dict]] = {}
+    for v in videos:
+        if not AVANCE.search(v["titulo"]) or EXCLUIR.search(v["titulo"]) or REGION_NO_LATINA.search(v["titulo"]):
+            continue
+        aciertos = [j for j in juegos.values() if coincide(v["titulo"], [j["title"], j["titleEs"]])
+                    and len(normal(j["title"])) >= 5]
+        if aciertos:
+            j = max(aciertos, key=lambda x: len(normal(x["title"])))
+            enlaces.setdefault(j["wikidata"], []).append(v)
+    verif = verif_fn(sorted({v["id"] for lst in enlaces.values() for v in lst})) if enlaces else {}
+    salida = []
+    for qid, lst in enlaces.items():
+        avs = []
+        for v in lst:
+            x = verif.get(v["id"], {})
+            if (x.get("insertable") and x.get("publico") and not x.get("bloqueado_co")
+                    and idioma_latino(v["titulo"], x.get("audio", ""), x.get("desc", "")) is True):
+                avs.append({"youtubeId": v["id"], "channel": v["canal"], "audio": "es-419",
+                            "madeForKids": x.get("infantil", False)})
+        if avs:
+            j = juegos[qid]
+            p = previos.get(qid) or (caratula(j["wikipediaEn"]) if j["wikipediaEn"] else None)
+            if p:
+                previos[qid] = p
+                j["poster"], j["posterRightsReference"] = p
+            salida.append({**{k: v for k, v in j.items() if v and k != "wikipediaEn"}, "category": "videojuegos",
+                           "trailers": avs})
+    print(f"Próximos videojuegos (Wikidata): {len(juegos)} · con avance latino: {len(salida)}")
+    return salida, previos
+
+
 def categoria_proximo(fila: dict) -> str:
     if fila.get("releaseKind") == "game":
         return "videojuegos"
@@ -151,9 +215,10 @@ def main() -> int:
     # 1. Fichas verificadas en Wikidata + carátulas (máximo MAX_FICHAS nuevas por ejecución).
     titulos = []
     for col in semilla["colecciones"]:
-        for orden, (nombre, anio) in enumerate(col["titulos"]):
+        for orden, (nombre, anio, *extra) in enumerate(col["titulos"]):
             titulos.append({"id": f"{col['id']}-{slug(nombre)}-{anio}", "col": col, "orden": orden,
-                            "titulo": nombre, "anio": anio})
+                            "titulo": nombre, "anio": anio, "extra": extra[0] if extra else "",
+                            "bid": f"{col['id']}-{slug(nombre)}-{anio}" + ("#x" if extra else "")})
     nuevas = 0
     for t in titulos:
         previa = fichas.get(t["id"])
@@ -179,21 +244,23 @@ def main() -> int:
     candidatos: dict[str, dict] = {p["videoId"]: p for p in previos_pend}
     hechas = 0
     if clave:
-        for t in sorted(titulos, key=lambda x: busquedas.get(x["id"], "")):
-            ultima = busquedas.get(t["id"], "")
+        for t in sorted(titulos, key=lambda x: busquedas.get(x["bid"], "")):
+            ultima = busquedas.get(t["bid"], "")
             if hechas >= MAX_BUSQUEDAS:
                 break
             if ultima and (HOY - __import__("datetime").date.fromisoformat(ultima)).days < DIAS_REBUSQUEDA:
                 continue
             f = fichas.get(t["id"], {})
-            consulta = f"{f.get('tituloEs') or t['titulo']} tráiler"
+            consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler"]
+            if t.get("extra"):   # p. ej. introducción cinematográfica (GRAW 2006, God of War)
+                consultas.append(f"{t['titulo']} {t['extra']}")
             try:
-                resultados = buscar(consulta, clave)
+                resultados = [r for q in consultas for r in buscar(q, clave)]
             except Exception as error:
                 print(f"Búsqueda no disponible ({error}); se detiene por esta ejecución.")
                 break
-            hechas += 1
-            busquedas[t["id"]] = HOY.isoformat()
+            hechas += len(consultas)
+            busquedas[t["bid"]] = HOY.isoformat()
             for r in resultados:
                 if r["id"] in bloqueados or (r["canal"] not in latinos and r["canal"] not in originales):
                     continue
@@ -239,14 +306,41 @@ def main() -> int:
         for a in lista:
             if disponible(a["youtubeId"]) and a["youtubeId"] not in bloqueados:
                 publicar(tid, a["youtubeId"], a["channel"], a["audio"])
+    asr = previo.get("_asr", {})
+    asr_estado = {"llamadas": 0, "activo": bool(clave)}
+
+    def idioma_hablado(vid: str) -> str:
+        """Idioma de la pista de subtítulos automáticos (ASR) que YouTube genera a partir del audio hablado.
+        captions.list (50 unidades) solo lee metadatos; no descarga subtítulos ni vídeo. '' = sin pista ASR."""
+        if vid in asr:
+            return asr[vid]
+        if not asr_estado["activo"] or asr_estado["llamadas"] >= MAX_ASR:
+            return "?"
+        asr_estado["llamadas"] += 1
+        try:
+            q = urllib.parse.urlencode({"part": "snippet", "videoId": vid, "key": clave})
+            pistas = json.loads(obtener(f"https://www.googleapis.com/youtube/v3/captions?{q}")).get("items", [])
+            asr[vid] = next((p["snippet"].get("language", "") for p in pistas
+                             if p.get("snippet", {}).get("trackKind", "").lower() == "asr"), "")
+        except Exception as error:
+            print(f"captions.list no disponible ({error}); se desactiva en esta ejecución.")
+            asr_estado["activo"] = False
+            return "?"
+        return asr[vid]
+
     for vid, c in candidatos.items():
         if vid in aprobados or not disponible(vid) or REGION_NO_LATINA.search(c["titulo"]) or EXCLUIR.search(c["titulo"]):
             continue
         v = verif[vid]
         latino = idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
-        if c["canalTipo"] == "latino" and latino is True:
+        hablado = idioma_hablado(vid) if latino is None else "?"
+        if hablado not in ("?", "") and not hablado.lower().startswith("es"):
+            continue  # YouTube detecta otro idioma hablado
+        if c["canalTipo"] == "latino" and (latino is True or hablado.lower().startswith("es")):
+            # Canal latino oficial + español hablado detectado por YouTube.
             publicar(c["tituloId"], vid, c["canal"], "es-419")
         elif latino is None and (v.get("audio", "") in ("", "zxx", "es") or c["canalTipo"] == "latino"):
+            c = {**c, "idiomaHabladoASR": {"?": "sin comprobar", "": "sin pista ASR (posible sin diálogo)"}.get(hablado, hablado)}
             # Sin idioma declarado o «zxx» (sin contenido lingüístico): posible avance sin diálogo -> escucha.
             pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
                                "motivo": "canal original: escuchar si es un avance sin diálogo o tiene versión latina"
@@ -278,14 +372,23 @@ def main() -> int:
 
     catalogo = leer_json(SALIDA / "catalogo.json", {"trailers": []})
     proximos = sorted({(r["filmId"], categoria_proximo(r)) for r in catalogo.get("trailers", [])})
+    canales_juego = [c for c in leer_json(FUENTES / "canales.json", {"canales": []})["canales"]
+                     if c.get("tipo") == "videojuegos" and c.get("confianza") == "alta"]
+    carat_prox = previo.get("_caratulasProx", {})
+    try:
+        juegos, carat_prox = proximos_juegos(canales_juego, verificar_videos, carat_prox) if clave else ([], carat_prox)
+    except Exception as error:   # se conserva la última lista válida, sin los ya lanzados
+        print(f"Próximos videojuegos no disponibles ({error}); se conserva la lista anterior.")
+        juegos = [j for j in previo.get("upcomingGames", []) if j.get("releaseDate", "") > HOY.isoformat()]
     import datetime as dt
     ahora = dt.datetime.now(dt.timezone.utc)
     manifiesto = {"version": 3, "revision": int(ahora.strftime("%Y%m%d%H%M")), "region": "CO",
                   "generated": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
                   "categories": ["cine", "videojuegos", "anime"],
                   "upcoming": [{"filmId": f, "category": c} for f, c in proximos],
+                  "upcomingGames": juegos, "_caratulasProx": carat_prox,
                   "legendary": colecciones,
-                  "_fichas": fichas, "_busquedas": busquedas, "_avances": avances}
+                  "_fichas": fichas, "_busquedas": busquedas, "_avances": avances, "_asr": asr}
     datos = json.dumps(manifiesto, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA / "legendario.json").write_bytes(datos)
