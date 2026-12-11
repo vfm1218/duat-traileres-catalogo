@@ -20,12 +20,12 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vigilante import (AVANCE, FUENTES, HOY, PAGES_URL, SALIDA, firmar, idioma_latino, leer_json, normal,  # noqa: E402
-                       obtener, slug, verificar_videos)
+from vigilante import (AVANCE, FUENTES, HOY, PAGES_URL, SALIDA, firmar, idioma_latino, leer_json, modo_idioma,  # noqa: E402
+                       normal, obtener, pistas_youtube, slug, verificar_videos)
 
 MAX_BUSQUEDAS = int(os.environ.get("LEGENDARIO_BUSQUEDAS", "10"))   # 10 x 100 = 1 000 unidades por ejecución
 MAX_FICHAS = 20
-MAX_ASR = int(os.environ.get("LEGENDARIO_ASR", "10"))   # captions.list: 10 x 50 = 500 unidades por ejecución
+MAX_ASR = int(os.environ.get("LEGENDARIO_ASR", "25"))   # captions.list: 25 x 50 = 1 250 unidades por ejecución
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
@@ -204,15 +204,15 @@ def proximos_juegos(canales_juego: list[dict], verif_fn, previos: dict, aprobado
             latino = idioma_latino(v["titulo"], x.get("audio", ""), x.get("desc", ""))
             if v["id"] in aprobados:
                 latino = aprobados[v["id"]].get("idioma") == "es-419" or None
-            hablado = hablado_fn(v["id"]) if (latino is None and hablado_fn) else "?"
-            if latino is None and hablado.lower().startswith("es"):
-                latino = True   # canal latino oficial + español hablado detectado por YouTube (misma regla que legendario)
-            elif latino is None and hablado not in ("?", ""):
-                latino = False
-            if latino is True:
-                avs.append({"youtubeId": v["id"], "channel": v["canal"], "audio": "es-419",
+            info = hablado_fn(v["id"]) if (latino is not True and hablado_fn) else None
+            hablado = info["a"] if info else "?"
+            decision, campos = modo_idioma(latino, info, True, v["titulo"])   # canales latinos oficiales
+            if decision == "publicar":
+                avs.append({"youtubeId": v["id"], "channel": v["canal"], **campos,
                             "madeForKids": x.get("infantil", False)})
-            elif latino is None:
+            elif decision == "aplazar":
+                continue
+            elif decision == "escucha":
                 pend.append({"videoId": v["id"], "tituloId": "juego-" + qid, "titulo": v["titulo"], "canal": v["canal"],
                              "canalTipo": "latino", "categoria": "videojuegos", "modulo": "proximos",
                              "publicado": v.get("publicado", "")[:10], "enlace": f"https://www.youtube.com/watch?v={v['id']}",
@@ -305,7 +305,8 @@ def main() -> int:
                 p["tituloId"] = max(aciertos, key=lambda x: (len(_num(x["titulo"])), -abs(x["anio"] - pub)))["id"]
     hechas = 0
     if clave:
-        for t in sorted(titulos, key=lambda x: busquedas.get(x["bid"], "")):
+        # Colecciones prioritarias del propietario primero (Rainbow Six, Watch Dogs, GRAW, God of War, anime).
+        for t in sorted(titulos, key=lambda x: (not x["col"].get("prioridad"), busquedas.get(x["bid"], ""))):
             ultima = busquedas.get(t["bid"], "")
             if hechas >= MAX_BUSQUEDAS:
                 break
@@ -317,6 +318,8 @@ def main() -> int:
             f = fichas.get(t["id"], {})
             # Cine y anime: la consulta prioriza la versión doblada latina (los avances originales en inglés se descartan).
             consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler" + (" doblado latino" if t["col"]["categoria"] in ("cine", "anime") else "")]
+            if t["col"]["categoria"] in ("cine", "anime"):   # audio original con subtítulos oficiales (2.ª y 3.ª prioridad)
+                consultas.append(f"{f.get('tituloEs') or t['titulo']} tráiler subtitulado")
             if t.get("extra"):   # p. ej. introducción cinematográfica (GRAW 2006, God of War)
                 consultas.append(f"{t['titulo']} {t['extra']}")
             try:
@@ -339,8 +342,10 @@ def main() -> int:
                 # (God of War 2005/2018, Resident Evil 4 2005/2023) gana el año más cercano a la publicación.
                 saga = [x for x in titulos if x["col"] is t["col"]]
                 aciertos = [x for x in saga if coincide(r["titulo"], [x["titulo"], fichas.get(x["id"], {}).get("tituloEs", "")])]
-                if not aciertos:
-                    continue
+                otras = [x for x in titulos if x["col"] is not t["col"] and len(normal(x["titulo"])) >= 8
+                         and coincide(r["titulo"], [x["titulo"]])]
+                if not aciertos or otras:
+                    continue   # p. ej. un avance de Rainbow Six nunca se asigna a Ghost Recon Advanced Warfighter
                 pub = int(r["publicado"][:4] or 0)
                 mejor = max(aciertos, key=lambda x: (len(_num(x["titulo"])), -abs(x["anio"] - pub)))
                 candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
@@ -360,10 +365,15 @@ def main() -> int:
     avances: dict[str, list[dict]] = {}
     pendientes = []
 
-    def publicar(tid: str, vid: str, canal: str, idioma: str):
+    def publicar(tid: str, vid: str, canal: str, idioma: str, subtitulos: dict | None = None):
+        """Todos los avances oficiales elegibles de cada título; orden: doblaje, subtítulos es-419, subtítulos es."""
         if not any(a["youtubeId"] == vid for a in avances.get(tid, [])):
-            avances.setdefault(tid, []).append({"youtubeId": vid, "channel": canal, "audio": idioma,
-                                                "madeForKids": verif.get(vid, {}).get("infantil", False)})
+            fila = {"youtubeId": vid, "channel": canal, "audio": idioma,
+                    "madeForKids": verif.get(vid, {}).get("infantil", False)}
+            if idioma == "original" and subtitulos:
+                fila.update(subtitles=subtitulos["subtitles"], subtitleTrack=subtitulos["subtitleTrack"])
+            avances.setdefault(tid, []).append(fila)
+            avances[tid].sort(key=lambda a: (a["audio"] not in ("es-419", "sin-dialogo"), a.get("subtitles") == "es"))
 
     def disponible(vid: str) -> bool:
         v = verif.get(vid, {})
@@ -375,37 +385,47 @@ def main() -> int:
     for tid, lista in avances_previos.items():
         for a in lista:
             if disponible(a["youtubeId"]) and a["youtubeId"] not in bloqueados:
-                publicar(tid, a["youtubeId"], a["channel"], a["audio"])
+                publicar(tid, a["youtubeId"], a["channel"], a["audio"], a if a.get("subtitleTrack") else None)
     asr = previo.get("_asr", {})
+    pistas_cache = previo.get("_pistas", {})
     asr_estado = {"llamadas": 0, "activo": bool(clave)}
 
-    def idioma_hablado(vid: str) -> str:
-        """Idioma de la pista de subtítulos automáticos (ASR) que YouTube genera a partir del audio hablado.
-        captions.list (50 unidades) solo lee metadatos; no descarga subtítulos ni vídeo. '' = sin pista ASR."""
-        if vid in asr:
-            return asr[vid]
+    def idioma_hablado(vid: str) -> dict | None:
+        """captions.list (50 u.): idioma ASR y subtítulos oficiales del editor. Los ASR extranjeros de la caché
+        anterior se consultan de nuevo para reevaluar los avances descartados (nueva política de subtítulos)."""
+        if vid in pistas_cache:
+            return pistas_cache[vid]
+        if asr.get(vid, "x").lower().startswith("es"):
+            return {"a": asr[vid], "s": []}
         if not asr_estado["activo"] or asr_estado["llamadas"] >= MAX_ASR:
-            return "?"
+            return None
         asr_estado["llamadas"] += 1
         try:
-            q = urllib.parse.urlencode({"part": "snippet", "videoId": vid, "key": clave})
-            pistas = json.loads(obtener(f"https://www.googleapis.com/youtube/v3/captions?{q}")).get("items", [])
-            asr[vid] = next((p["snippet"].get("language", "") for p in pistas
-                             if p.get("snippet", {}).get("trackKind", "").lower() == "asr"), "")
+            pistas_cache[vid] = pistas_youtube(vid, clave)
         except Exception as error:
             print(f"captions.list no disponible ({error}); se desactiva en esta ejecución.")
             asr_estado["activo"] = False
-            return "?"
-        return asr[vid]
+            return None
+        return pistas_cache[vid]
 
     for vid, c in candidatos.items():
         if vid in aprobados or not disponible(vid) or REGION_NO_LATINA.search(c["titulo"]) or EXCLUIR.search(c["titulo"]):
             continue
         v = verif[vid]
         latino = idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
-        hablado = idioma_hablado(vid) if latino is None else "?"
-        if hablado not in ("?", "") and not hablado.lower().startswith("es"):
-            continue  # YouTube detecta otro idioma hablado
+        info = idioma_hablado(vid) if latino is not True else None
+        hablado = info["a"] if info else "?"
+        # Canales latinos y canales originales de la editora son oficiales; los de «revision» van a escucha.
+        decision, campos = modo_idioma(latino, info, c["canalTipo"] != "revision", c["titulo"])
+        if decision in ("descartar", "aplazar"):
+            continue  # otro idioma hablado y sin subtítulos oficiales en español (o sin cuota en esta ejecución)
+        if campos.get("audio") == "original":
+            if decision == "publicar":
+                publicar(c["tituloId"], vid, c["canal"], "original", campos)
+            else:
+                pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato", "subtitulosOficiales": info["s"],
+                                   "motivo": "canal sin verificación oficial: confirmar procedencia (subtítulos oficiales)"})
+            continue
         if c["canalTipo"] == "revision":
             # Canal latino sin verificación oficial: nunca se publica solo; si no hay otro idioma, a escucha humana.
             pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
@@ -470,7 +490,8 @@ def main() -> int:
                   "upcoming": [{"filmId": f, "category": c} for f, c in proximos],
                   "upcomingGames": juegos, "_caratulasProx": carat_prox,
                   "legendary": colecciones,
-                  "_fichas": fichas, "_busquedas": busquedas, "_avances": avances, "_asr": asr}
+                  "_fichas": fichas, "_busquedas": busquedas, "_avances": avances, "_asr": asr,
+                  "_pistas": pistas_cache}
     datos = json.dumps(manifiesto, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA / "legendario.json").write_bytes(datos)

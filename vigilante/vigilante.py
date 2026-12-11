@@ -39,7 +39,9 @@ CINE_COLOMBIA = "https://www.cinecolombia.com/films/?vista=estrenos"
 
 AVANCE = re.compile(r"\b(tr[aá]iler|trailer|teaser|avance|adelanto|spot)\b", re.I)
 LATINO = re.compile(r"\b(doblad[oa]|doblaje|espa[nñ]ol latino|latino)\b", re.I)
-NO_LATINO = re.compile(r"\b(subtitulad[oa]|legendado|dublado|castellano|\[es\]|english|vose|vos|sub)\b", re.I)
+# Doblaje de España o versiones portuguesas: nunca. Versiones subtituladas: solo con pista oficial confirmada.
+NO_LATINO = re.compile(r"\b(legendado|dublado|castellano|\[es\])\b", re.I)
+SUBTITULADO = re.compile(r"\b(subtitulad[oa]|subt[ií]tulos|english|vose|vos|sub|original)\b", re.I)
 # Declaraciones explícitas del editor en la descripción (metadato, no prueba del audio).
 DESC_LATINO = re.compile(r"(doblad[oa] al espa[nñ]ol latino|doblaje latino|en espa[nñ]ol latino|audio latino)", re.I)
 DESC_NO_LATINO = re.compile(r"\b(subtitulad[oa]|con subt[ií]tulos|versi[oó]n original|castellano)\b", re.I)
@@ -187,8 +189,8 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
 
 def idioma_latino(titulo: str, audio: str, desc: str = "") -> bool | None:
     """True = español latino confirmado; False = descartado; None = dudoso."""
-    if NO_LATINO.search(titulo):
-        return False
+    if NO_LATINO.search(titulo) or SUBTITULADO.search(titulo):
+        return False   # no es audio latino (las subtituladas pueden aceptarse con subtítulos oficiales confirmados)
     if audio.lower() in ("es-419", "es-mx", "es-us", "es-co"):
         return True
     if LATINO.search(titulo):
@@ -200,6 +202,53 @@ def idioma_latino(titulo: str, audio: str, desc: str = "") -> bool | None:
     if DESC_LATINO.search(desc) and not DESC_NO_LATINO.search(desc):
         return True
     return None
+
+
+LATAM = {"es-419", "es-mx", "es-us", "es-ar", "es-co", "es-cl", "es-pe", "es-ve", "es-uy", "es-ec", "es-gt", "es-cr",
+         "es-bo", "es-py", "es-do", "es-pr", "es-pa", "es-hn", "es-ni", "es-sv", "es-cu"}
+
+
+def pistas_youtube(vid: str, clave: str) -> dict:
+    """captions.list (50 u.): idioma ASR (audio hablado) y pistas subidas por el editor (standard/forced, nunca ASR).
+    Solo lee metadatos: no descarga subtítulos ni vídeo."""
+    q = urllib.parse.urlencode({"part": "snippet", "videoId": vid, "key": clave})
+    items = [x.get("snippet", {}) for x in json.loads(obtener(f"https://www.googleapis.com/youtube/v3/captions?{q}")).get("items", [])]
+    return {"a": next((x.get("language", "") for x in items if x.get("trackKind", "").lower() == "asr"), ""),
+            "s": sorted({x.get("language", "") for x in items if x.get("trackKind", "").lower() in ("standard", "forced")
+                         and x.get("language")})}
+
+
+def subtitulo_oficial(pistas: list[str] | None) -> tuple[str, str] | None:
+    """(categoría, pista exacta): primero español latinoamericano ('es-419'), después español ('es')."""
+    pistas = pistas or []
+    latam = [p for p in pistas if p.lower() in LATAM]
+    if latam:
+        return "es-419", sorted(latam, key=lambda p: p.lower() != "es-419")[0]
+    es = [p for p in pistas if p.lower() == "es" or p.lower().startswith("es-")]
+    return ("es", sorted(es, key=lambda p: p.lower() != "es")[0]) if es else None
+
+
+def modo_idioma(latino: bool | None, pistas: dict | None, canal_alta: bool, titulo: str) -> tuple[str, dict]:
+    """Política de idioma de DUAT TRÁILERES (cartelera, juegos y colecciones):
+    1) audio español latino; 2) audio original + subtítulos oficiales es-419; 3) audio original + subtítulos oficiales es.
+    Devuelve ('publicar'|'escucha'|'descartar', campos de audio)."""
+    hablado = pistas["a"] if pistas else "?"
+    if NO_LATINO.search(titulo):
+        return "descartar", {}
+    if latino is True:
+        return "publicar", {"audio": "es-419"}
+    if latino is None and hablado.lower().startswith("es"):
+        return ("publicar" if canal_alta else "escucha"), {"audio": "es-419"}
+    extranjero = latino is False or (hablado not in ("?", "") and not hablado.lower().startswith("es"))
+    sub = subtitulo_oficial(pistas["s"]) if pistas else None
+    if extranjero and sub:
+        campos = {"audio": "original", "subtitles": sub[0], "subtitleTrack": sub[1]}
+        return ("publicar" if canal_alta else "escucha"), campos
+    if extranjero and pistas is not None:
+        return "descartar", {}
+    if latino is False:
+        return "aplazar", {}   # sin cuota para consultar subtítulos en esta ejecución: se reintenta en la siguiente
+    return "escucha", {}
 
 
 # ---------------------------------------------------------------- Wikidata (videojuegos)
@@ -306,31 +355,33 @@ def main() -> int:
     ajustes = leer_json(FUENTES / "ajustes.json", {})
     bloqueados = set(ajustes.get("videos_bloqueados", []))
     pendientes: list[dict] = []
-    # Idioma hablado según la pista ASR de YouTube (captions.list, 50 u.): caché en pendientes.json, 6 consultas nuevas por ejecución.
+    # Pistas de YouTube (captions.list, 50 u.): idioma ASR y subtítulos oficiales. Caché `_pistas` en pendientes.json.
+    # Los vídeos con ASR extranjero de la caché anterior (`_asr`) se consultan de nuevo para buscar subtítulos oficiales.
     asr: dict[str, str] = {}
+    pistas_cache: dict[str, dict] = {}
     if PAGES_URL:
         try:
-            asr = json.loads(obtener(f"{PAGES_URL}/pendientes.json")).get("_asr", {})
+            _pend = json.loads(obtener(f"{PAGES_URL}/pendientes.json"))
+            asr, pistas_cache = _pend.get("_asr", {}), _pend.get("_pistas", {})
         except Exception:
             asr = {}
     asr_estado = {"n": 0, "activo": bool(os.environ.get("YT_API_KEY", "").strip())}
 
-    def idioma_hablado(vid: str) -> str:
-        if vid in asr:
-            return asr[vid]
-        if not asr_estado["activo"] or asr_estado["n"] >= int(os.environ.get("CARTELERA_ASR", "6")):
-            return "?"
+    def pistas(vid: str) -> dict | None:
+        if vid in pistas_cache:
+            return pistas_cache[vid]
+        if asr.get(vid, "x").lower().startswith("es"):
+            return {"a": asr[vid], "s": []}   # español hablado en la caché anterior: no hace falta repetir
+        if not asr_estado["activo"] or asr_estado["n"] >= int(os.environ.get("CARTELERA_ASR", "20")):
+            return None
         asr_estado["n"] += 1
         try:
-            q = urllib.parse.urlencode({"part": "snippet", "videoId": vid, "key": os.environ["YT_API_KEY"].strip()})
-            pistas = json.loads(obtener(f"https://www.googleapis.com/youtube/v3/captions?{q}")).get("items", [])
-            asr[vid] = next((x["snippet"].get("language", "") for x in pistas
-                             if x.get("snippet", {}).get("trackKind", "").lower() == "asr"), "")
+            pistas_cache[vid] = pistas_youtube(vid, os.environ["YT_API_KEY"].strip())
         except Exception as error:
             print(f"captions.list no disponible ({error}); se desactiva en esta ejecución.")
             asr_estado["activo"] = False
-            return "?"
-        return asr[vid]
+            return None
+        return pistas_cache[vid]
     descartados_asr = [0]
 
     # 1. Estrenos: Cine Colombia + ajustes manuales (los ajustes prevalecen).
@@ -389,8 +440,8 @@ def main() -> int:
         if not (v.get("insertable") and v.get("publico")) or v.get("bloqueado_co"):
             continue
         latino = True if c["id"] in aprobados else idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
-        if latino is False:
-            continue
+        if NO_LATINO.search(c["titulo"]) and c["id"] not in aprobados:
+            continue   # doblaje de España o portugués
         pelicula = None
         if c["id"] in aprobados:
             pelicula = peliculas.get(aprobados[c["id"]])
@@ -420,27 +471,29 @@ def main() -> int:
                 continue
         if pelicula is None:
             continue  # avance de algo que no está en la cartelera colombiana
-        hablado = idioma_hablado(c["id"]) if latino is None else "?"
-        if hablado not in ("?", "") and not hablado.lower().startswith("es"):
-            descartados_asr[0] += 1
-            continue  # YouTube detecta otro idioma hablado: nunca se publica
-        if latino is None and hablado.lower().startswith("es") and canal.get("confianza") == "alta":
-            latino = True   # canal latino oficial + español hablado detectado por YouTube (misma regla que legendario)
-        if latino is None or canal.get("confianza") != "alta":
+        info = None if latino is True else pistas(c["id"])
+        hablado = info["a"] if info else "?"
+        decision, campos = modo_idioma(latino, info, canal.get("confianza") == "alta", c["titulo"])
+        if decision in ("descartar", "aplazar"):
+            descartados_asr[0] += decision == "descartar"
+            continue  # otro idioma hablado y sin subtítulos oficiales en español: nunca se publica
+        if decision == "escucha":
             pendientes.append({"videoId": c["id"], "titulo": c["titulo"], "filmId": pelicula["filmId"], "canal": canal["nombre"],
                                "audioMetadato": v.get("audio", "") or "sin dato",
                                "idiomaHabladoASR": {"?": "sin comprobar", "": "sin pista ASR"}.get(hablado, hablado),
-                               "motivo": "idioma sin confirmar" if latino is None else "canal en revisión"})
+                               "subtitulosOficiales": (info or {}).get("s", []),
+                               "motivo": "canal en revisión" if campos else "idioma sin confirmar"})
             continue
         videos.setdefault(pelicula["filmId"], []).append({
-            "youtubeId": c["id"], "channel": canal["nombre"], "edition": edicion(c["titulo"]),
+            "youtubeId": c["id"], "channel": canal["nombre"], "edition": edicion(c["titulo"]), **campos,
             "published": (c["publicado"][:19] + "Z") if len(c["publicado"]) >= 19 else ""})
     for fid, filas in previos.items():
         for row in filas:
             x = verif.get(row["youtubeId"]) if verif else {"insertable": True, "publico": True}
             if (row["youtubeId"] not in bloqueados and x and x.get("insertable") and x.get("publico", True)
                     and not x.get("bloqueado_co")):
-                fila = {k: row[k] for k in ("youtubeId", "channel", "edition", "published") if k in row}
+                fila = {k: row[k] for k in ("youtubeId", "channel", "edition", "published", "audio", "subtitles",
+                                            "subtitleTrack") if k in row}
                 if x.get("titulo"):
                     fila["edition"] = edicion(x["titulo"])   # misma clasificación que los avances nuevos
                 videos.setdefault(fid, []).append(fila)
@@ -486,7 +539,9 @@ def main() -> int:
                 elif o.get("channel") != v.get("channel"):
                     return True
             return False
-        lista_videos = sorted(videos.get(p["filmId"], []), key=lambda v: v["youtubeId"] not in aprobados)
+        # Prioridad: aprobados, doblaje latino, subtítulos oficiales es-419 y, por último, subtítulos en español.
+        lista_videos = sorted(videos.get(p["filmId"], []), key=lambda v: (v["youtubeId"] not in aprobados,
+                              v.get("audio", "es-419") != "es-419", v.get("subtitles") == "es"))
         for v in lista_videos:
             ed = normal(v.get("edition", ""))
             # Misma edición desde OTRO canal = resubida regional de la misma pieza. Del mismo canal se conservan todas.
@@ -498,8 +553,10 @@ def main() -> int:
         if not propios:
             filas.append({**comun, "attribution": p.get("attribution", "Cine Colombia (cartelera)")})
         for v in propios:
-            fila = {**comun, "youtubeId": v["youtubeId"], "channel": v["channel"], "audio": "es-419",
+            fila = {**comun, "youtubeId": v["youtubeId"], "channel": v["channel"], "audio": v.get("audio", "es-419"),
                     "edition": v.get("edition", "Tráiler oficial doblado")}
+            if fila["audio"] == "original":
+                fila.update(subtitles=v["subtitles"], subtitleTrack=v["subtitleTrack"])
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", v.get("published", "")):
                 fila["published"] = v["published"]
             filas.append(fila)
@@ -516,7 +573,7 @@ def main() -> int:
     (SALIDA / "catalogo.json.sig").write_text(firmar(datos), encoding="ascii")
     print(f"Cartelera: descartados por idioma hablado (ASR): {descartados_asr[0]} · consultas ASR nuevas: {asr_estado['n']}")
     (SALIDA / "pendientes.json").write_text(json.dumps({"generated": manifiesto["generated"], "pendientes": pendientes,
-                                                        "_asr": asr},
+                                                        "_asr": asr, "_pistas": pistas_cache},
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
     # Política III.E.4.j: vídeos «Made for Kids» publicados; la app debe desactivar el seguimiento en ellos.
     infantiles = sorted(v for v in usados if verif.get(v, {}).get("infantil"))

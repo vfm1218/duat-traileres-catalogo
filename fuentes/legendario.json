@@ -1,56 +1,914 @@
 {
-  "rebuscarDesde": {"videojuegos": "2026-12-11", "cine": "2026-12-12", "anime": "2026-12-12"},
-  "nota": "Colecciones legendarias de DUAT TRÁILERES (cine, videojuegos, anime). Los títulos y años son semillas: el vigilante verifica año, estudio, plataformas, género y clasificación en Wikidata, y busca avances solo en canales oficiales. 'aprobados' fija avances escuchados por el propietario (idioma es-419 o sin-dialogo). 'bloqueados' los excluye. Nunca se aprueba otro idioma.",
-  "canales_originales": [
-    {"nombre": "PlayStation", "id": "UC-2Y8dQb0S6DtpxNgAKoJKA"},
-    {"nombre": "Xbox", "id": "UCjBp_7RuDBUYbd1LegWEJ8g"},
-    {"nombre": "Ubisoft", "id": "UC0KU8F9jJqSLS11LRXvFWmg"},
-    {"nombre": "Assassin's Creed", "id": "UC_fwlBSrMIfdb4Br2O_Fzlw"},
-    {"nombre": "Blizzard Entertainment", "id": "UC3GriadTkHBnfgd2UFETGOA"},
-    {"nombre": "Naughty Dog", "id": "UCSoc4XAihwzAA7p29tpAu9A"},
-    {"nombre": "Santa Monica Studio", "id": "UCfNRCubwLjsEAQG2TiJq4kQ"},
-    {"nombre": "Halo", "id": "UC7NCg0venpKJg3kuJojKlbQ"},
-    {"nombre": "Gears of War", "id": "UC3E8iPQGBdAnOQR_cmkEbsw"},
-    {"nombre": "Cyberpunk 2077", "id": "UC4zyoIAzmdsgpDZQfO1-lSA"},
-    {"nombre": "CD PROJEKT RED", "id": "UCuCtanBJXOPAEIAUXf9944g"},
-    {"nombre": "Capcom USA", "id": "UCW7h-1mymnJ96akzjrmiIgA"},
-    {"nombre": "Resident Evil", "id": "UCS2iGSouOopNHXFBcWtBQiA"},
-    {"nombre": "Konami", "id": "UCwkUBN7foWU9GcY5cFmso-Q"},
-    {"nombre": "Star Wars", "id": "UCZGYJFUizSax-yElQaFDp5Q"},
-    {"nombre": "Sony Pictures Entertainment", "id": "UCz97F7dMxBNOfGYu3rx8aCw"},
-    {"nombre": "Universal Pictures", "id": "UCq0OueAsdxH6b8nyAspwViw"},
-    {"nombre": "Paramount Pictures", "id": "UCF9imwPMSGz4Vq1NiTWCC7g"},
-    {"nombre": "20th Century Studios", "id": "UC2-BeLxzUBSs0uSrmzWhJuQ"}
-  ],
-  "colecciones": [
-    {"id": "god-of-war", "categoria": "videojuegos", "saga": "God of War", "titulos": [["God of War", 2005, "cinematic trailer"], ["God of War II", 2007, "cinematic trailer"], ["God of War: Chains of Olympus", 2008], ["God of War III", 2010, "cinematic trailer"], ["God of War: Ghost of Sparta", 2010], ["God of War: Ascension", 2013], ["God of War", 2018, "tráiler cinemático"], ["God of War Ragnarök", 2022, "tráiler cinemático"]]},
-    {"id": "ghost-recon", "categoria": "videojuegos", "saga": "Tom Clancy's Ghost Recon", "titulos": [["Ghost Recon Advanced Warfighter", 2006, "intro cinematic Mexico City"], ["Ghost Recon Advanced Warfighter 2", 2007], ["Ghost Recon: Future Soldier", 2012], ["Ghost Recon Wildlands", 2017], ["Ghost Recon Breakpoint", 2019]]},
-    {"id": "rainbow-six", "categoria": "videojuegos", "saga": "Tom Clancy's Rainbow Six", "titulos": [["Rainbow Six Vegas", 2006], ["Rainbow Six Vegas 2", 2008], ["Rainbow Six Siege", 2015], ["Rainbow Six Extraction", 2022]]},
-    {"id": "assassins-creed", "categoria": "videojuegos", "saga": "Assassin's Creed", "titulos": [["Assassin's Creed", 2007], ["Assassin's Creed II", 2009], ["Assassin's Creed Brotherhood", 2010], ["Assassin's Creed Revelations", 2011], ["Assassin's Creed III", 2012], ["Assassin's Creed IV: Black Flag", 2013], ["Assassin's Creed Unity", 2014], ["Assassin's Creed Syndicate", 2015], ["Assassin's Creed Origins", 2017], ["Assassin's Creed Odyssey", 2018], ["Assassin's Creed Valhalla", 2020], ["Assassin's Creed Mirage", 2023], ["Assassin's Creed Shadows", 2025]]},
-    {"id": "metal-gear-solid", "categoria": "videojuegos", "saga": "Metal Gear Solid", "titulos": [["Metal Gear Solid", 1998], ["Metal Gear Solid 2: Sons of Liberty", 2001], ["Metal Gear Solid 3: Snake Eater", 2004], ["Metal Gear Solid 4: Guns of the Patriots", 2008], ["Metal Gear Solid: Peace Walker", 2010], ["Metal Gear Solid V: Ground Zeroes", 2014], ["Metal Gear Solid V: The Phantom Pain", 2015], ["Metal Gear Solid Delta: Snake Eater", 2025]]},
-    {"id": "halo", "categoria": "videojuegos", "saga": "Halo", "titulos": [["Halo: Combat Evolved", 2001], ["Halo 2", 2004], ["Halo 3", 2007], ["Halo 3: ODST", 2009], ["Halo: Reach", 2010], ["Halo 4", 2012], ["Halo 5: Guardians", 2015], ["Halo Infinite", 2021]]},
-    {"id": "gears-of-war", "categoria": "videojuegos", "saga": "Gears of War", "titulos": [["Gears of War", 2006], ["Gears of War 2", 2008], ["Gears of War 3", 2011], ["Gears of War: Judgment", 2013], ["Gears of War 4", 2016], ["Gears 5", 2019]]},
-    {"id": "starcraft", "categoria": "videojuegos", "saga": "StarCraft", "titulos": [["StarCraft", 1998], ["StarCraft II: Wings of Liberty", 2010], ["StarCraft II: Heart of the Swarm", 2013], ["StarCraft II: Legacy of the Void", 2015]]},
-    {"id": "diablo", "categoria": "videojuegos", "saga": "Diablo", "titulos": [["Diablo", 1997], ["Diablo II", 2000], ["Diablo III", 2012], ["Diablo IV", 2023]]},
-    {"id": "mass-effect", "categoria": "videojuegos", "saga": "Mass Effect", "titulos": [["Mass Effect", 2007], ["Mass Effect 2", 2010], ["Mass Effect 3", 2012], ["Mass Effect: Andromeda", 2017]]},
-    {"id": "the-last-of-us", "categoria": "videojuegos", "saga": "The Last of Us", "titulos": [["The Last of Us", 2013], ["The Last of Us Part II", 2020]]},
-    {"id": "watch-dogs", "categoria": "videojuegos", "saga": "Watch Dogs", "titulos": [["Watch Dogs", 2014], ["Watch Dogs 2", 2016], ["Watch Dogs: Legion", 2020]]},
-    {"id": "resident-evil", "categoria": "videojuegos", "saga": "Resident Evil", "titulos": [["Resident Evil 4", 2005], ["Resident Evil 5", 2009], ["Resident Evil 6", 2012], ["Resident Evil 7: Biohazard", 2017], ["Resident Evil 2", 2019], ["Resident Evil 3", 2020], ["Resident Evil Village", 2021], ["Resident Evil 4", 2023], ["Resident Evil Requiem", 2026]]},
-    {"id": "uncharted", "categoria": "videojuegos", "saga": "Uncharted", "titulos": [["Uncharted: Drake's Fortune", 2007], ["Uncharted 2: Among Thieves", 2009], ["Uncharted 3: Drake's Deception", 2011], ["Uncharted 4: A Thief's End", 2016], ["Uncharted: The Lost Legacy", 2017]]},
-    {"id": "cyberpunk-2077", "categoria": "videojuegos", "saga": "Cyberpunk 2077", "titulos": [["Cyberpunk 2077", 2020], ["Cyberpunk 2077: Phantom Liberty", 2023]]},
-    {"id": "star-wars", "categoria": "cine", "saga": "Star Wars", "titulos": [["Star Wars", 1977], ["The Empire Strikes Back", 1980], ["Return of the Jedi", 1983], ["The Phantom Menace", 1999], ["Attack of the Clones", 2002], ["Revenge of the Sith", 2005], ["The Force Awakens", 2015], ["The Last Jedi", 2017], ["The Rise of Skywalker", 2019]]},
-    {"id": "el-senor-de-los-anillos", "categoria": "cine", "saga": "El Señor de los Anillos", "titulos": [["The Lord of the Rings: The Fellowship of the Ring", 2001], ["The Lord of the Rings: The Two Towers", 2002], ["The Lord of the Rings: The Return of the King", 2003]]},
-    {"id": "matrix", "categoria": "cine", "saga": "Matrix", "titulos": [["The Matrix", 1999], ["The Matrix Reloaded", 2003], ["The Matrix Revolutions", 2003], ["The Matrix Resurrections", 2021]]},
-    {"id": "jurassic-park", "categoria": "cine", "saga": "Jurassic Park", "titulos": [["Jurassic Park", 1993], ["The Lost World: Jurassic Park", 1997], ["Jurassic Park III", 2001], ["Jurassic World", 2015], ["Jurassic World: Fallen Kingdom", 2018], ["Jurassic World Dominion", 2022], ["Jurassic World Rebirth", 2025]]},
-    {"id": "dune", "categoria": "cine", "saga": "Dune", "titulos": [["Dune", 2021], ["Dune: Part Two", 2024]]},
-    {"id": "batman-nolan", "categoria": "cine", "saga": "Batman (Christopher Nolan)", "titulos": [["Batman Begins", 2005], ["The Dark Knight", 2008], ["The Dark Knight Rises", 2012]]},
-    {"id": "avatar", "categoria": "cine", "saga": "Avatar", "titulos": [["Avatar", 2009], ["Avatar: The Way of Water", 2022], ["Avatar: Fire and Ash", 2025]]},
-    {"id": "dragon-ball", "categoria": "anime", "saga": "Dragon Ball", "titulos": [["Dragon Ball Z: Battle of Gods", 2013], ["Dragon Ball Z: Resurrection 'F'", 2015], ["Dragon Ball Super: Broly", 2018], ["Dragon Ball Super: Super Hero", 2022]]},
-    {"id": "demon-slayer", "categoria": "anime", "saga": "Demon Slayer: Kimetsu no Yaiba", "titulos": [["Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train", 2020], ["Demon Slayer: Kimetsu no Yaiba – The Movie: Infinity Castle", 2025]]},
-    {"id": "studio-ghibli", "categoria": "anime", "saga": "Studio Ghibli", "titulos": [["Princess Mononoke", 1997], ["Spirited Away", 2001], ["Howl's Moving Castle", 2004], ["The Boy and the Heron", 2023]]},
-    {"id": "makoto-shinkai", "categoria": "anime", "saga": "Makoto Shinkai", "titulos": [["Your Name", 2016], ["Weathering with You", 2019], ["Suzume", 2022]]},
-    {"id": "clasicos-anime", "categoria": "anime", "saga": "Clásicos del anime", "titulos": [["Akira", 1988], ["Ghost in the Shell", 1995], ["Jujutsu Kaisen 0", 2021]]}
-  ],
-  "aprobados": [],
-  "bloqueados": []
+ "rebuscarDesde": {
+  "videojuegos": "2026-12-12",
+  "cine": "2026-12-12",
+  "anime": "2026-12-12"
+ },
+ "nota": "Colecciones legendarias de DUAT TRÁILERES (cine, videojuegos, anime). Los títulos y años son semillas: el vigilante verifica año, estudio, plataformas, género y clasificación en Wikidata, y busca avances solo en canales oficiales. 'aprobados' fija avances escuchados por el propietario (idioma es-419 o sin-dialogo). 'bloqueados' los excluye. Política de idioma: 1) audio español latino; 2) audio original con subtítulos oficiales es-419; 3) audio original con subtítulos oficiales en español. Los subtítulos solo cuentan si YouTube confirma una pista subida por el editor (nunca automática). 'prioridad' adelanta la búsqueda de una colección.",
+ "canales_originales": [
+  {
+   "nombre": "PlayStation",
+   "id": "UC-2Y8dQb0S6DtpxNgAKoJKA"
+  },
+  {
+   "nombre": "Xbox",
+   "id": "UCjBp_7RuDBUYbd1LegWEJ8g"
+  },
+  {
+   "nombre": "Ubisoft",
+   "id": "UC0KU8F9jJqSLS11LRXvFWmg"
+  },
+  {
+   "nombre": "Assassin's Creed",
+   "id": "UC_fwlBSrMIfdb4Br2O_Fzlw"
+  },
+  {
+   "nombre": "Blizzard Entertainment",
+   "id": "UC3GriadTkHBnfgd2UFETGOA"
+  },
+  {
+   "nombre": "Naughty Dog",
+   "id": "UCSoc4XAihwzAA7p29tpAu9A"
+  },
+  {
+   "nombre": "Santa Monica Studio",
+   "id": "UCfNRCubwLjsEAQG2TiJq4kQ"
+  },
+  {
+   "nombre": "Halo",
+   "id": "UC7NCg0venpKJg3kuJojKlbQ"
+  },
+  {
+   "nombre": "Gears of War",
+   "id": "UC3E8iPQGBdAnOQR_cmkEbsw"
+  },
+  {
+   "nombre": "Cyberpunk 2077",
+   "id": "UC4zyoIAzmdsgpDZQfO1-lSA"
+  },
+  {
+   "nombre": "CD PROJEKT RED",
+   "id": "UCuCtanBJXOPAEIAUXf9944g"
+  },
+  {
+   "nombre": "Capcom USA",
+   "id": "UCW7h-1mymnJ96akzjrmiIgA"
+  },
+  {
+   "nombre": "Resident Evil",
+   "id": "UCS2iGSouOopNHXFBcWtBQiA"
+  },
+  {
+   "nombre": "Konami",
+   "id": "UCwkUBN7foWU9GcY5cFmso-Q"
+  },
+  {
+   "nombre": "Star Wars",
+   "id": "UCZGYJFUizSax-yElQaFDp5Q"
+  },
+  {
+   "nombre": "Sony Pictures Entertainment",
+   "id": "UCz97F7dMxBNOfGYu3rx8aCw"
+  },
+  {
+   "nombre": "Universal Pictures",
+   "id": "UCq0OueAsdxH6b8nyAspwViw"
+  },
+  {
+   "nombre": "Paramount Pictures",
+   "id": "UCF9imwPMSGz4Vq1NiTWCC7g"
+  },
+  {
+   "nombre": "20th Century Studios",
+   "id": "UC2-BeLxzUBSs0uSrmzWhJuQ"
+  }
+ ],
+ "colecciones": [
+  {
+   "id": "god-of-war",
+   "categoria": "videojuegos",
+   "saga": "God of War",
+   "titulos": [
+    [
+     "God of War",
+     2005,
+     "cinematic trailer"
+    ],
+    [
+     "God of War II",
+     2007,
+     "cinematic trailer"
+    ],
+    [
+     "God of War: Chains of Olympus",
+     2008
+    ],
+    [
+     "God of War III",
+     2010,
+     "cinematic trailer"
+    ],
+    [
+     "God of War: Ghost of Sparta",
+     2010
+    ],
+    [
+     "God of War: Ascension",
+     2013
+    ],
+    [
+     "God of War",
+     2018,
+     "tráiler cinemático"
+    ],
+    [
+     "God of War Ragnarök",
+     2022,
+     "tráiler cinemático"
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "ghost-recon-advanced-warfighter",
+   "categoria": "videojuegos",
+   "saga": "Tom Clancy's Ghost Recon Advanced Warfighter",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Ghost Recon Advanced Warfighter",
+     2006,
+     "cinematic trailer"
+    ]
+   ]
+  },
+  {
+   "id": "ghost-recon",
+   "categoria": "videojuegos",
+   "saga": "Tom Clancy's Ghost Recon",
+   "titulos": [
+    [
+     "Ghost Recon Advanced Warfighter 2",
+     2007
+    ],
+    [
+     "Ghost Recon: Future Soldier",
+     2012
+    ],
+    [
+     "Ghost Recon Wildlands",
+     2017
+    ],
+    [
+     "Ghost Recon Breakpoint",
+     2019
+    ]
+   ]
+  },
+  {
+   "id": "rainbow-six",
+   "categoria": "videojuegos",
+   "saga": "Tom Clancy's Rainbow Six",
+   "titulos": [
+    [
+     "Rainbow Six 3: Raven Shield",
+     2003
+    ],
+    [
+     "Rainbow Six: Lockdown",
+     2005
+    ],
+    [
+     "Rainbow Six Vegas",
+     2006
+    ],
+    [
+     "Rainbow Six Vegas 2",
+     2008
+    ],
+    [
+     "Rainbow Six Siege",
+     2015
+    ],
+    [
+     "Rainbow Six Extraction",
+     2022
+    ],
+    [
+     "Rainbow Six Siege X",
+     2025
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "assassins-creed",
+   "categoria": "videojuegos",
+   "saga": "Assassin's Creed",
+   "titulos": [
+    [
+     "Assassin's Creed",
+     2007
+    ],
+    [
+     "Assassin's Creed II",
+     2009
+    ],
+    [
+     "Assassin's Creed Brotherhood",
+     2010
+    ],
+    [
+     "Assassin's Creed Revelations",
+     2011
+    ],
+    [
+     "Assassin's Creed III",
+     2012
+    ],
+    [
+     "Assassin's Creed IV: Black Flag",
+     2013
+    ],
+    [
+     "Assassin's Creed Unity",
+     2014
+    ],
+    [
+     "Assassin's Creed Syndicate",
+     2015
+    ],
+    [
+     "Assassin's Creed Origins",
+     2017
+    ],
+    [
+     "Assassin's Creed Odyssey",
+     2018
+    ],
+    [
+     "Assassin's Creed Valhalla",
+     2020
+    ],
+    [
+     "Assassin's Creed Mirage",
+     2023
+    ],
+    [
+     "Assassin's Creed Shadows",
+     2025
+    ]
+   ]
+  },
+  {
+   "id": "metal-gear-solid",
+   "categoria": "videojuegos",
+   "saga": "Metal Gear Solid",
+   "titulos": [
+    [
+     "Metal Gear Solid",
+     1998
+    ],
+    [
+     "Metal Gear Solid 2: Sons of Liberty",
+     2001
+    ],
+    [
+     "Metal Gear Solid 3: Snake Eater",
+     2004
+    ],
+    [
+     "Metal Gear Solid 4: Guns of the Patriots",
+     2008
+    ],
+    [
+     "Metal Gear Solid: Peace Walker",
+     2010
+    ],
+    [
+     "Metal Gear Solid V: Ground Zeroes",
+     2014
+    ],
+    [
+     "Metal Gear Solid V: The Phantom Pain",
+     2015
+    ],
+    [
+     "Metal Gear Solid Delta: Snake Eater",
+     2025
+    ]
+   ]
+  },
+  {
+   "id": "halo",
+   "categoria": "videojuegos",
+   "saga": "Halo",
+   "titulos": [
+    [
+     "Halo: Combat Evolved",
+     2001
+    ],
+    [
+     "Halo 2",
+     2004
+    ],
+    [
+     "Halo 3",
+     2007
+    ],
+    [
+     "Halo 3: ODST",
+     2009
+    ],
+    [
+     "Halo: Reach",
+     2010
+    ],
+    [
+     "Halo 4",
+     2012
+    ],
+    [
+     "Halo 5: Guardians",
+     2015
+    ],
+    [
+     "Halo Infinite",
+     2021
+    ]
+   ]
+  },
+  {
+   "id": "gears-of-war",
+   "categoria": "videojuegos",
+   "saga": "Gears of War",
+   "titulos": [
+    [
+     "Gears of War",
+     2006
+    ],
+    [
+     "Gears of War 2",
+     2008
+    ],
+    [
+     "Gears of War 3",
+     2011
+    ],
+    [
+     "Gears of War: Judgment",
+     2013
+    ],
+    [
+     "Gears of War 4",
+     2016
+    ],
+    [
+     "Gears 5",
+     2019
+    ]
+   ]
+  },
+  {
+   "id": "starcraft",
+   "categoria": "videojuegos",
+   "saga": "StarCraft",
+   "titulos": [
+    [
+     "StarCraft",
+     1998
+    ],
+    [
+     "StarCraft II: Wings of Liberty",
+     2010
+    ],
+    [
+     "StarCraft II: Heart of the Swarm",
+     2013
+    ],
+    [
+     "StarCraft II: Legacy of the Void",
+     2015
+    ]
+   ]
+  },
+  {
+   "id": "diablo",
+   "categoria": "videojuegos",
+   "saga": "Diablo",
+   "titulos": [
+    [
+     "Diablo",
+     1997
+    ],
+    [
+     "Diablo II",
+     2000
+    ],
+    [
+     "Diablo III",
+     2012
+    ],
+    [
+     "Diablo IV",
+     2023
+    ]
+   ]
+  },
+  {
+   "id": "mass-effect",
+   "categoria": "videojuegos",
+   "saga": "Mass Effect",
+   "titulos": [
+    [
+     "Mass Effect",
+     2007
+    ],
+    [
+     "Mass Effect 2",
+     2010
+    ],
+    [
+     "Mass Effect 3",
+     2012
+    ],
+    [
+     "Mass Effect: Andromeda",
+     2017
+    ]
+   ]
+  },
+  {
+   "id": "the-last-of-us",
+   "categoria": "videojuegos",
+   "saga": "The Last of Us",
+   "titulos": [
+    [
+     "The Last of Us",
+     2013
+    ],
+    [
+     "The Last of Us Part II",
+     2020
+    ]
+   ]
+  },
+  {
+   "id": "watch-dogs",
+   "categoria": "videojuegos",
+   "saga": "Watch Dogs",
+   "titulos": [
+    [
+     "Watch Dogs",
+     2014,
+     "tráiler de presentación"
+    ],
+    [
+     "Watch Dogs 2",
+     2016
+    ],
+    [
+     "Watch Dogs: Legion",
+     2020
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "resident-evil",
+   "categoria": "videojuegos",
+   "saga": "Resident Evil",
+   "titulos": [
+    [
+     "Resident Evil 4",
+     2005
+    ],
+    [
+     "Resident Evil 5",
+     2009
+    ],
+    [
+     "Resident Evil 6",
+     2012
+    ],
+    [
+     "Resident Evil 7: Biohazard",
+     2017
+    ],
+    [
+     "Resident Evil 2",
+     2019
+    ],
+    [
+     "Resident Evil 3",
+     2020
+    ],
+    [
+     "Resident Evil Village",
+     2021
+    ],
+    [
+     "Resident Evil 4",
+     2023
+    ],
+    [
+     "Resident Evil Requiem",
+     2026
+    ]
+   ]
+  },
+  {
+   "id": "uncharted",
+   "categoria": "videojuegos",
+   "saga": "Uncharted",
+   "titulos": [
+    [
+     "Uncharted: Drake's Fortune",
+     2007
+    ],
+    [
+     "Uncharted 2: Among Thieves",
+     2009
+    ],
+    [
+     "Uncharted 3: Drake's Deception",
+     2011
+    ],
+    [
+     "Uncharted 4: A Thief's End",
+     2016
+    ],
+    [
+     "Uncharted: The Lost Legacy",
+     2017
+    ]
+   ]
+  },
+  {
+   "id": "cyberpunk-2077",
+   "categoria": "videojuegos",
+   "saga": "Cyberpunk 2077",
+   "titulos": [
+    [
+     "Cyberpunk 2077",
+     2020
+    ],
+    [
+     "Cyberpunk 2077: Phantom Liberty",
+     2023
+    ]
+   ]
+  },
+  {
+   "id": "star-wars",
+   "categoria": "cine",
+   "saga": "Star Wars",
+   "titulos": [
+    [
+     "Star Wars",
+     1977
+    ],
+    [
+     "The Empire Strikes Back",
+     1980
+    ],
+    [
+     "Return of the Jedi",
+     1983
+    ],
+    [
+     "The Phantom Menace",
+     1999
+    ],
+    [
+     "Attack of the Clones",
+     2002
+    ],
+    [
+     "Revenge of the Sith",
+     2005
+    ],
+    [
+     "The Force Awakens",
+     2015
+    ],
+    [
+     "The Last Jedi",
+     2017
+    ],
+    [
+     "The Rise of Skywalker",
+     2019
+    ]
+   ]
+  },
+  {
+   "id": "el-senor-de-los-anillos",
+   "categoria": "cine",
+   "saga": "El Señor de los Anillos",
+   "titulos": [
+    [
+     "The Lord of the Rings: The Fellowship of the Ring",
+     2001
+    ],
+    [
+     "The Lord of the Rings: The Two Towers",
+     2002
+    ],
+    [
+     "The Lord of the Rings: The Return of the King",
+     2003
+    ]
+   ]
+  },
+  {
+   "id": "matrix",
+   "categoria": "cine",
+   "saga": "Matrix",
+   "titulos": [
+    [
+     "The Matrix",
+     1999
+    ],
+    [
+     "The Matrix Reloaded",
+     2003
+    ],
+    [
+     "The Matrix Revolutions",
+     2003
+    ],
+    [
+     "The Matrix Resurrections",
+     2021
+    ]
+   ]
+  },
+  {
+   "id": "jurassic-park",
+   "categoria": "cine",
+   "saga": "Jurassic Park",
+   "titulos": [
+    [
+     "Jurassic Park",
+     1993
+    ],
+    [
+     "The Lost World: Jurassic Park",
+     1997
+    ],
+    [
+     "Jurassic Park III",
+     2001
+    ],
+    [
+     "Jurassic World",
+     2015
+    ],
+    [
+     "Jurassic World: Fallen Kingdom",
+     2018
+    ],
+    [
+     "Jurassic World Dominion",
+     2022
+    ],
+    [
+     "Jurassic World Rebirth",
+     2025
+    ]
+   ]
+  },
+  {
+   "id": "dune",
+   "categoria": "cine",
+   "saga": "Dune",
+   "titulos": [
+    [
+     "Dune",
+     2021
+    ],
+    [
+     "Dune: Part Two",
+     2024
+    ]
+   ]
+  },
+  {
+   "id": "batman-nolan",
+   "categoria": "cine",
+   "saga": "Batman (Christopher Nolan)",
+   "titulos": [
+    [
+     "Batman Begins",
+     2005
+    ],
+    [
+     "The Dark Knight",
+     2008
+    ],
+    [
+     "The Dark Knight Rises",
+     2012
+    ]
+   ]
+  },
+  {
+   "id": "avatar",
+   "categoria": "cine",
+   "saga": "Avatar",
+   "titulos": [
+    [
+     "Avatar",
+     2009
+    ],
+    [
+     "Avatar: The Way of Water",
+     2022
+    ],
+    [
+     "Avatar: Fire and Ash",
+     2025
+    ]
+   ]
+  },
+  {
+   "id": "dragon-ball",
+   "categoria": "anime",
+   "saga": "Dragon Ball",
+   "titulos": [
+    [
+     "Dragon Ball Z: Battle of Gods",
+     2013
+    ],
+    [
+     "Dragon Ball Z: Resurrection 'F'",
+     2015
+    ],
+    [
+     "Dragon Ball Super: Broly",
+     2018
+    ],
+    [
+     "Dragon Ball Super: Super Hero",
+     2022
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "demon-slayer",
+   "categoria": "anime",
+   "saga": "Demon Slayer: Kimetsu no Yaiba",
+   "titulos": [
+    [
+     "Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train",
+     2020
+    ],
+    [
+     "Demon Slayer: Kimetsu no Yaiba – The Movie: Infinity Castle",
+     2025
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "studio-ghibli",
+   "categoria": "anime",
+   "saga": "Studio Ghibli",
+   "titulos": [
+    [
+     "My Neighbor Totoro",
+     1988
+    ],
+    [
+     "Princess Mononoke",
+     1997
+    ],
+    [
+     "Spirited Away",
+     2001
+    ],
+    [
+     "Howl's Moving Castle",
+     2004
+    ],
+    [
+     "The Boy and the Heron",
+     2023
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "makoto-shinkai",
+   "categoria": "anime",
+   "saga": "Makoto Shinkai",
+   "titulos": [
+    [
+     "Your Name",
+     2016
+    ],
+    [
+     "Weathering with You",
+     2019
+    ],
+    [
+     "Suzume",
+     2022
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "clasicos-anime",
+   "categoria": "anime",
+   "saga": "Clásicos del anime",
+   "titulos": [
+    [
+     "Akira",
+     1988
+    ],
+    [
+     "Ghost in the Shell",
+     1995
+    ],
+    [
+     "Jujutsu Kaisen 0",
+     2021
+    ]
+   ],
+   "prioridad": true
+  },
+  {
+   "id": "evangelion",
+   "categoria": "anime",
+   "saga": "Evangelion",
+   "prioridad": true,
+   "titulos": [
+    [
+     "The End of Evangelion",
+     1997
+    ],
+    [
+     "Evangelion: 3.0+1.0 Thrice Upon a Time",
+     2021
+    ]
+   ]
+  },
+  {
+   "id": "cowboy-bebop",
+   "categoria": "anime",
+   "saga": "Cowboy Bebop",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Cowboy Bebop: The Movie",
+     2001
+    ]
+   ]
+  },
+  {
+   "id": "saint-seiya",
+   "categoria": "anime",
+   "saga": "Saint Seiya",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Saint Seiya: Legend of Sanctuary",
+     2014
+    ]
+   ]
+  },
+  {
+   "id": "one-piece",
+   "categoria": "anime",
+   "saga": "One Piece",
+   "prioridad": true,
+   "titulos": [
+    [
+     "One Piece Film: Gold",
+     2016
+    ],
+    [
+     "One Piece Film: Red",
+     2022
+    ]
+   ]
+  },
+  {
+   "id": "slam-dunk",
+   "categoria": "anime",
+   "saga": "Slam Dunk",
+   "prioridad": true,
+   "titulos": [
+    [
+     "The First Slam Dunk",
+     2022
+    ]
+   ]
+  }
+ ],
+ "aprobados": [],
+ "bloqueados": []
 }
