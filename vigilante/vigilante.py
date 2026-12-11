@@ -145,6 +145,11 @@ def videos_canal(canal_id: str) -> list[dict]:
     return salida
 
 
+def duracion_s(iso: str) -> int | None:
+    m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    return (int(m[1] or 0) * 3600 + int(m[2] or 0) * 60 + int(m[3] or 0)) if m and iso != "PT" else None
+
+
 def verificar_videos(ids: list[str]) -> dict[str, dict]:
     """Devuelve por vídeo: insertable, publico, bloqueado_co, audio. API si hay clave; si no, oEmbed."""
     clave = os.environ.get("YT_API_KEY", "").strip()
@@ -162,6 +167,7 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
                     "bloqueado_co": bloqueado,
                     "audio": it.get("snippet", {}).get("defaultAudioLanguage", ""),
                     "desc": it.get("snippet", {}).get("description", "")[:1500],
+                    "duracion": duracion_s(it.get("contentDetails", {}).get("duration", "")),
                 }
         audios: dict[str, int] = {}
         for d in datos.values():
@@ -274,9 +280,9 @@ def edicion(titulo: str) -> str:
         return "Teaser oficial doblado"
     if "final" in t:
         return "Tráiler final doblado"
-    if re.search(r"nuevo", t):
+    if re.search(r"\bnuevo\b", t):
         return "Nuevo tráiler oficial doblado"
-    m = re.search(r"(trailer|avance)\s*(\d)", t)
+    m = re.search(r"(trailer|avance)(?:\s+oficial)?\s*(\d)\b", t)
     if m:
         return f"Tráiler oficial {m.group(2)} doblado"
     return "Tráiler oficial doblado"
@@ -455,12 +461,26 @@ def main() -> int:
         # Duplicados: mismo vídeo, o la misma pieza (misma edición) subida por otro canal regional.
         # Los avances aprobados a mano van primero y siempre se conservan.
         propios, ediciones = [], {}
+
+        def misma_pieza(v: dict, ed: str) -> bool:
+            """Misma edición y misma duración (±2 s) = la misma pieza resubida, del mismo canal o de otro regional.
+            Sin duración conocida, misma edición desde otro canal se trata como resubida regional."""
+            d = verif.get(v["youtubeId"], {}).get("duracion")
+            for o in propios:
+                if normal(o.get("edition", "")) != ed:
+                    continue
+                do = verif.get(o["youtubeId"], {}).get("duracion")
+                if d and do:
+                    if abs(d - do) <= 2:
+                        return True
+                elif o.get("channel") != v.get("channel"):
+                    return True
+            return False
         lista_videos = sorted(videos.get(p["filmId"], []), key=lambda v: v["youtubeId"] not in aprobados)
         for v in lista_videos:
             ed = normal(v.get("edition", ""))
             # Misma edición desde OTRO canal = resubida regional de la misma pieza. Del mismo canal se conservan todas.
-            if v["youtubeId"] in usados or (v["youtubeId"] not in aprobados and ed in ediciones
-                                            and ediciones[ed] != v.get("channel")):
+            if v["youtubeId"] in usados or (v["youtubeId"] not in aprobados and misma_pieza(v, ed)):
                 continue
             usados.add(v["youtubeId"])
             ediciones.setdefault(ed, v.get("channel"))
