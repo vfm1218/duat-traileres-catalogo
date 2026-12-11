@@ -382,8 +382,19 @@ def main() -> int:
     for vid, a in aprobados.items():
         if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo") and not a["tituloId"].startswith("juego-"):
             publicar(a["tituloId"], vid, a.get("canal", ""), a["idioma"])
+    # Un vídeo heredado en varios títulos de la misma saga queda solo en el más específico (nombre más largo:
+    # «Rainbow Six Siege X» frente a «Rainbow Six Siege»), aunque no se haya vuelto a buscar en esta ejecución.
+    largo = {x["id"]: len(normal(x["titulo"])) for x in titulos}
+    dueno: dict[str, str] = {}
     for tid, lista in avances_previos.items():
         for a in lista:
+            otro = dueno.get(a["youtubeId"])
+            if otro is None or largo.get(tid, 0) > largo.get(otro, 0):
+                dueno[a["youtubeId"]] = tid
+    for tid, lista in avances_previos.items():
+        for a in lista:
+            if dueno.get(a["youtubeId"], tid) != tid:
+                continue
             # Si la búsqueda de esta ejecución asigna el vídeo a otro título más específico (p. ej. «Siege X»
             # frente a «Siege»), la asignación heredada se retira: cada avance pertenece a un único título.
             if candidatos.get(a["youtubeId"], {}).get("tituloId", tid) != tid:
