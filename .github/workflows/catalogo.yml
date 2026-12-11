@@ -13,8 +13,8 @@ on:
         description: "Búsquedas legendarias (100 unidades cada una)"
         default: "10"
       asr:
-        description: "Consultas de idioma hablado ASR (50 unidades cada una)"
-        default: "10"
+        description: "Consultas captions.list: idioma hablado y subtítulos oficiales (50 unidades cada una)"
+        default: "25"
 
 permissions:
   contents: read
