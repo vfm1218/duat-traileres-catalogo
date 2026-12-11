@@ -167,6 +167,7 @@ def verificar_videos(ids: list[str]) -> dict[str, dict]:
                     "bloqueado_co": bloqueado,
                     "audio": it.get("snippet", {}).get("defaultAudioLanguage", ""),
                     "desc": it.get("snippet", {}).get("description", "")[:1500],
+                    "titulo": it.get("snippet", {}).get("title", ""),
                     "duracion": duracion_s(it.get("contentDetails", {}).get("duration", "")),
                 }
         audios: dict[str, int] = {}
@@ -282,7 +283,7 @@ def edicion(titulo: str) -> str:
         return "Tráiler final doblado"
     if re.search(r"\bnuevo\b", t):
         return "Nuevo tráiler oficial doblado"
-    m = re.search(r"(trailer|avance)(?:\s+oficial)?\s*(\d)\b", t)
+    m = re.search(r"(trailer|avance)(?:\s+oficial)?\s*(\d)\b(?!\s+de\b)", t)
     if m:
         return f"Tráiler oficial {m.group(2)} doblado"
     return "Tráiler oficial doblado"
@@ -376,7 +377,8 @@ def main() -> int:
         except Exception as error:
             print(f"Canal {canal['nombre']} no disponible: {error}")
     aprobados = {a["videoId"]: a["filmId"] for a in ajustes.get("videos_aprobados", [])}
-    ids = sorted({c["id"] for c in candidatos} | set(aprobados))
+    # Los avances heredados también se verifican (disponible, insertable, no bloqueado en CO, duración y título).
+    ids = sorted({c["id"] for c in candidatos} | set(aprobados) | {r["youtubeId"] for f in previos.values() for r in f})
     verif = verificar_videos(ids) if ids else {}
 
     videos: dict[str, list[dict]] = {}
@@ -435,8 +437,13 @@ def main() -> int:
             "published": (c["publicado"][:19] + "Z") if len(c["publicado"]) >= 19 else ""})
     for fid, filas in previos.items():
         for row in filas:
-            if row["youtubeId"] not in bloqueados and verif.get(row["youtubeId"], {"insertable": True}).get("insertable", True):
-                videos.setdefault(fid, []).append({k: row[k] for k in ("youtubeId", "channel", "edition", "published") if k in row})
+            x = verif.get(row["youtubeId"]) if verif else {"insertable": True, "publico": True}
+            if (row["youtubeId"] not in bloqueados and x and x.get("insertable") and x.get("publico", True)
+                    and not x.get("bloqueado_co")):
+                fila = {k: row[k] for k in ("youtubeId", "channel", "edition", "published") if k in row}
+                if x.get("titulo"):
+                    fila["edition"] = edicion(x["titulo"])   # misma clasificación que los avances nuevos
+                videos.setdefault(fid, []).append(fila)
     for vid, fid in aprobados.items():
         canal = ajustes.get("canal_aprobados", {}).get(vid, "Canal oficial")
         if fid in peliculas and verif.get(vid, {}).get("insertable"):
