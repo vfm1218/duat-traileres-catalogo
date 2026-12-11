@@ -372,6 +372,8 @@ def main() -> int:
                     "madeForKids": verif.get(vid, {}).get("infantil", False)}
             if idioma == "original" and subtitulos:
                 fila.update(subtitles=subtitulos["subtitles"], subtitleTrack=subtitulos["subtitleTrack"])
+                if subtitulos.get("subtitlesBurned"):
+                    fila["subtitlesBurned"] = True
             avances.setdefault(tid, []).append(fila)
             avances[tid].sort(key=lambda a: (a["audio"] not in ("es-419", "sin-dialogo"), a.get("subtitles") == "es"))
 

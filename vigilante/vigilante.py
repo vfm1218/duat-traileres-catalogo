@@ -243,6 +243,8 @@ def modo_idioma(latino: bool | None, pistas: dict | None, canal_alta: bool, titu
     sub = subtitulo_oficial(pistas["s"]) if pistas else None
     if extranjero and sub:
         campos = {"audio": "original", "subtitles": sub[0], "subtitleTrack": sub[1]}
+        if re.search(r"subtitulad[oa]", titulo or "", re.I):
+            campos["subtitlesBurned"] = True   # texto ya en la imagen: la app no superpone la pista
         return ("publicar" if canal_alta else "escucha"), campos
     if extranjero and pistas is not None:
         return "descartar", {}
@@ -493,7 +495,7 @@ def main() -> int:
             if (row["youtubeId"] not in bloqueados and x and x.get("insertable") and x.get("publico", True)
                     and not x.get("bloqueado_co")):
                 fila = {k: row[k] for k in ("youtubeId", "channel", "edition", "published", "audio", "subtitles",
-                                            "subtitleTrack") if k in row}
+                                            "subtitleTrack", "subtitlesBurned") if k in row}
                 if x.get("titulo"):
                     fila["edition"] = edicion(x["titulo"])   # misma clasificación que los avances nuevos
                 videos.setdefault(fid, []).append(fila)
@@ -557,6 +559,8 @@ def main() -> int:
                     "edition": v.get("edition", "Tráiler oficial doblado")}
             if fila["audio"] == "original":
                 fila.update(subtitles=v["subtitles"], subtitleTrack=v["subtitleTrack"])
+                if v.get("subtitlesBurned"):
+                    fila["subtitlesBurned"] = True
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", v.get("published", "")):
                 fila["published"] = v["published"]
             filas.append(fila)
