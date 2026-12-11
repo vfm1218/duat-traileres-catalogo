@@ -384,6 +384,10 @@ def main() -> int:
             publicar(a["tituloId"], vid, a.get("canal", ""), a["idioma"])
     for tid, lista in avances_previos.items():
         for a in lista:
+            # Si la búsqueda de esta ejecución asigna el vídeo a otro título más específico (p. ej. «Siege X»
+            # frente a «Siege»), la asignación heredada se retira: cada avance pertenece a un único título.
+            if candidatos.get(a["youtubeId"], {}).get("tituloId", tid) != tid:
+                continue
             if disponible(a["youtubeId"]) and a["youtubeId"] not in bloqueados:
                 publicar(tid, a["youtubeId"], a["channel"], a["audio"], a if a.get("subtitleTrack") else None)
     asr = previo.get("_asr", {})
