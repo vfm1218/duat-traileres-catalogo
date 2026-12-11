@@ -7,6 +7,10 @@ name: Relevo del catálogo (cada 6 h)
 # El repositorio es público, por lo que los minutos de Actions no tienen coste.
 on:
   workflow_dispatch:
+    inputs:
+      espera:
+        description: "Segundos de espera (solo para pruebas; el relevo encadenado usa 21000)"
+        default: "21000"
   schedule:
     - cron: "5 */6 * * *"
 
@@ -24,7 +28,7 @@ jobs:
     timeout-minutes: 358
     steps:
       - name: Esperar el siguiente turno
-        run: sleep 21000
+        run: sleep "${{ inputs.espera || '21000' }}"
       - name: Publicar el catálogo y relanzar el relevo
         env:
           GH_TOKEN: ${{ github.token }}
