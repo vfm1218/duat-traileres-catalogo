@@ -274,6 +274,8 @@ def edicion(titulo: str) -> str:
         return "Teaser oficial doblado"
     if "final" in t:
         return "Tráiler final doblado"
+    if re.search(r"nuevo", t):
+        return "Nuevo tráiler oficial doblado"
     m = re.search(r"(trailer|avance)\s*(\d)", t)
     if m:
         return f"Tráiler oficial {m.group(2)} doblado"
@@ -452,14 +454,16 @@ def main() -> int:
                          posterRightsReference=p.get("posterRightsReference", p["releaseReference"]))
         # Duplicados: mismo vídeo, o la misma pieza (misma edición) subida por otro canal regional.
         # Los avances aprobados a mano van primero y siempre se conservan.
-        propios, ediciones = [], set()
+        propios, ediciones = [], {}
         lista_videos = sorted(videos.get(p["filmId"], []), key=lambda v: v["youtubeId"] not in aprobados)
         for v in lista_videos:
             ed = normal(v.get("edition", ""))
-            if v["youtubeId"] in usados or (v["youtubeId"] not in aprobados and ed in ediciones):
+            # Misma edición desde OTRO canal = resubida regional de la misma pieza. Del mismo canal se conservan todas.
+            if v["youtubeId"] in usados or (v["youtubeId"] not in aprobados and ed in ediciones
+                                            and ediciones[ed] != v.get("channel")):
                 continue
             usados.add(v["youtubeId"])
-            ediciones.add(ed)
+            ediciones.setdefault(ed, v.get("channel"))
             propios.append(v)
         if not propios:
             filas.append({**comun, "attribution": p.get("attribution", "Cine Colombia (cartelera)")})
