@@ -235,7 +235,10 @@ def categoria_proximo(fila: dict) -> str:
 def main() -> int:
     clave = os.environ.get("YT_API_KEY", "").strip()
     semilla = leer_json(FUENTES / "legendario.json", {"colecciones": []})
-    latinos = {c["id"]: c["nombre"] for c in leer_json(FUENTES / "canales.json", {"canales": []})["canales"]}
+    _canales = leer_json(FUENTES / "canales.json", {"canales": []})["canales"]
+    # Solo los canales latinos con verificación oficial («alta») publican solos; los «revision» van siempre a escucha.
+    latinos = {c["id"]: c["nombre"] for c in _canales if c.get("confianza") == "alta"}
+    revision = {c["id"]: c["nombre"] for c in _canales if c.get("confianza") != "alta"}
     originales = {c["id"]: c["nombre"] for c in semilla.get("canales_originales", [])}
     aprobados = {a["videoId"]: a for a in semilla.get("aprobados", [])}
     bloqueados = set(semilla.get("bloqueados", []))
@@ -294,7 +297,8 @@ def main() -> int:
             if ultima and not forzar and (HOY - __import__("datetime").date.fromisoformat(ultima)).days < DIAS_REBUSQUEDA:
                 continue
             f = fichas.get(t["id"], {})
-            consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler"]
+            # Cine y anime: la consulta prioriza la versión doblada latina (los avances originales en inglés se descartan).
+            consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler" + (" doblado latino" if t["col"]["categoria"] in ("cine", "anime") else "")]
             if t.get("extra"):   # p. ej. introducción cinematográfica (GRAW 2006, God of War)
                 consultas.append(f"{t['titulo']} {t['extra']}")
             try:
@@ -305,7 +309,8 @@ def main() -> int:
             hechas += len(consultas)
             busquedas[t["bid"]] = HOY.isoformat()
             for r in resultados:
-                if r["id"] in bloqueados or (r["canal"] not in latinos and r["canal"] not in originales):
+                if r["id"] in bloqueados or (r["canal"] not in latinos and r["canal"] not in originales
+                                             and r["canal"] not in revision):
                     continue
                 if not AVANCE.search(r["titulo"]) and not re.search(r"\b(intro|cinem[aá]tic[oa]|cinematic|opening)\b",
                                                                     r["titulo"], re.I):
@@ -321,8 +326,9 @@ def main() -> int:
                 pub = int(r["publicado"][:4] or 0)
                 mejor = max(aciertos, key=lambda x: (len(normal(x["titulo"])), -abs(x["anio"] - pub)))
                 candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
-                                       "canal": latinos.get(r["canal"]) or originales.get(r["canal"]),
-                                       "canalTipo": "latino" if r["canal"] in latinos else "original",
+                                       "canal": latinos.get(r["canal"]) or revision.get(r["canal"]) or originales.get(r["canal"]),
+                                       "canalTipo": "latino" if r["canal"] in latinos else
+                                                    ("revision" if r["canal"] in revision else "original"),
                                        "publicado": r["publicado"],
                                        "enlace": f"https://www.youtube.com/watch?v={r['id']}"}
 
@@ -330,6 +336,9 @@ def main() -> int:
     ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
                  - bloqueados)
     verif = verificar_videos(ids) if (ids and clave) else {}
+    if ids and not verif:
+        # Sin verificación no se puede publicar nada con garantías: el flujo conserva la última colección firmada.
+        raise RuntimeError("Vídeos sin verificar (falta YT_API_KEY o la API no respondió)")
     avances: dict[str, list[dict]] = {}
     pendientes = []
 
@@ -379,7 +388,12 @@ def main() -> int:
         hablado = idioma_hablado(vid) if latino is None else "?"
         if hablado not in ("?", "") and not hablado.lower().startswith("es"):
             continue  # YouTube detecta otro idioma hablado
-        if c["canalTipo"] == "latino" and (latino is True or hablado.lower().startswith("es")):
+        if c["canalTipo"] == "revision":
+            # Canal latino sin verificación oficial: nunca se publica solo; si no hay otro idioma, a escucha humana.
+            pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
+                               "idiomaHabladoASR": {"?": "sin comprobar", "": "sin pista ASR"}.get(hablado, hablado),
+                               "motivo": "canal latino sin verificación oficial: confirmar procedencia e idioma"})
+        elif c["canalTipo"] == "latino" and (latino is True or hablado.lower().startswith("es")):
             # Canal latino oficial + español hablado detectado por YouTube.
             publicar(c["tituloId"], vid, c["canal"], "es-419")
         elif latino is None and (v.get("audio", "") in ("", "zxx", "es") or c["canalTipo"] == "latino"):
