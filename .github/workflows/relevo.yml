@@ -1,0 +1,34 @@
+name: Relevo del catálogo (cada 6 h)
+
+# El cron de GitHub resultó poco fiable en este repositorio: 2 ejecuciones programadas en 2 días.
+# El relevo espera 350 min, lanza la publicación del catálogo y se relanza a sí mismo. GITHUB_TOKEN sí puede disparar
+# workflow_dispatch, así que la cadena se mantiene sola. Un solo relevo vivo: el nuevo cancela al anterior.
+# El cron de este archivo y el de catalogo.yml solo sirven de reserva para reanudar la cadena si se corta.
+# El repositorio es público, por lo que los minutos de Actions no tienen coste.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5 */6 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: relevo
+  cancel-in-progress: true
+
+jobs:
+  relevo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: Esperar el siguiente turno
+        run: sleep 21000
+      - name: Publicar el catálogo y relanzar el relevo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run catalogo.yml --ref main
+          gh workflow run relevo.yml --ref main
