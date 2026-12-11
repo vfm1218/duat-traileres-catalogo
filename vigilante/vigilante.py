@@ -463,8 +463,11 @@ def main() -> int:
             "synopsis": p.get("synopsis") or "Próximo estreno en Colombia.", "genre": p.get("genre", ""),
         }
         if p.get("poster", "").startswith("https://"):
-            comun.update(poster=p["poster"], posterUseApproved=True,
-                         posterRightsReference=p.get("posterRightsReference", p["releaseReference"]))
+            ref = p.get("posterRightsReference", p["releaseReference"])
+            # Uso autorizado solo con licencia libre (Wikimedia Commons) o aprobación expresa en fuentes/ajustes.json.
+            # Los pósteres no libres de Wikipedia se publican con su referencia y la app solo los muestra en Developer.
+            aprobado = bool(p.get("posterUseApproved")) or urllib.parse.urlparse(ref).netloc == "commons.wikimedia.org"
+            comun.update(poster=p["poster"], posterUseApproved=aprobado, posterRightsReference=ref)
         # Duplicados: mismo vídeo, o la misma pieza (misma edición) subida por otro canal regional.
         # Los avances aprobados a mano van primero y siempre se conservan.
         propios, ediciones = [], {}
