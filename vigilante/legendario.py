@@ -29,7 +29,7 @@ MAX_ASR = int(os.environ.get("LEGENDARIO_ASR", "10"))   # captions.list: 10 x 50
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
-                     r"mod|parodia|parody|explicad[oa]|explained|ending|final|lore|momentos|top \d+)\b", re.I)
+                     r"mod|parodia|parody|explicad[oa]|explained|ending|final|lore|momentos|top \d+|map pack|dlc|expansion pack)\b", re.I)
 # Versiones regionales no latinas publicadas por las editoras (Ubisoft etiqueta [ES]=España, [DE], [FR]...).
 REGION_NO_LATINA = re.compile(r"\[(es|de|fr|it|uk|ru|pl|jp|nl|br|pt|au|europe|eu|north america|na|us)\]|"
                               r"\b(castellano|espa[nñ]a)\b", re.I)
@@ -117,9 +117,17 @@ def buscar(consulta: str, clave: str) -> list[dict]:
     return [s for s in salida if re.fullmatch(r"[A-Za-z0-9_-]{11}", s["id"])]
 
 
+_ROMANOS = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+
+
+def _num(texto: str) -> str:
+    """Normaliza y unifica numerales romanos y arábigos («Assassin's Creed II» = «Assassin's Creed 2»)."""
+    return " " + " ".join(_ROMANOS.get(w, w) for w in normal(texto).split()) + " "
+
+
 def coincide(video: str, nombres: list[str]) -> bool:
-    v = normal(video)
-    return any(n and len(n) >= 4 and n in v for n in (normal(x) for x in nombres))
+    v = _num(video)
+    return any(n.strip() and len(n.strip()) >= 4 and n in v for n in (_num(x) for x in nombres))
 
 
 def coincide_juego(video: str, nombres: list[str]) -> bool:
@@ -285,6 +293,16 @@ def main() -> int:
 
     # 2. Búsqueda de avances oficiales (cada título como máximo una vez cada 30 días).
     candidatos: dict[str, dict] = {p["videoId"]: p for p in previos_pend}
+    # Reasigna los pendientes heredados con la regla vigente (numerales romanos = arábigos, nombre más largo).
+    por_id = {x["id"]: x for x in titulos}
+    for p in candidatos.values():
+        t0 = por_id.get(p.get("tituloId", ""))
+        if t0:
+            saga = [x for x in titulos if x["col"] is t0["col"]]
+            aciertos = [x for x in saga if coincide(p["titulo"], [x["titulo"], fichas.get(x["id"], {}).get("tituloEs", "")])]
+            if aciertos:
+                pub = int((p.get("publicado") or "0")[:4] or 0)
+                p["tituloId"] = max(aciertos, key=lambda x: (len(_num(x["titulo"])), -abs(x["anio"] - pub)))["id"]
     hechas = 0
     if clave:
         for t in sorted(titulos, key=lambda x: busquedas.get(x["bid"], "")):
@@ -324,7 +342,7 @@ def main() -> int:
                 if not aciertos:
                     continue
                 pub = int(r["publicado"][:4] or 0)
-                mejor = max(aciertos, key=lambda x: (len(normal(x["titulo"])), -abs(x["anio"] - pub)))
+                mejor = max(aciertos, key=lambda x: (len(_num(x["titulo"])), -abs(x["anio"] - pub)))
                 candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
                                        "canal": latinos.get(r["canal"]) or revision.get(r["canal"]) or originales.get(r["canal"]),
                                        "canalTipo": "latino" if r["canal"] in latinos else
