@@ -297,6 +297,32 @@ def main() -> int:
     ajustes = leer_json(FUENTES / "ajustes.json", {})
     bloqueados = set(ajustes.get("videos_bloqueados", []))
     pendientes: list[dict] = []
+    # Idioma hablado según la pista ASR de YouTube (captions.list, 50 u.): caché en pendientes.json, 6 consultas nuevas por ejecución.
+    asr: dict[str, str] = {}
+    if PAGES_URL:
+        try:
+            asr = json.loads(obtener(f"{PAGES_URL}/pendientes.json")).get("_asr", {})
+        except Exception:
+            asr = {}
+    asr_estado = {"n": 0, "activo": bool(os.environ.get("YT_API_KEY", "").strip())}
+
+    def idioma_hablado(vid: str) -> str:
+        if vid in asr:
+            return asr[vid]
+        if not asr_estado["activo"] or asr_estado["n"] >= int(os.environ.get("CARTELERA_ASR", "6")):
+            return "?"
+        asr_estado["n"] += 1
+        try:
+            q = urllib.parse.urlencode({"part": "snippet", "videoId": vid, "key": os.environ["YT_API_KEY"].strip()})
+            pistas = json.loads(obtener(f"https://www.googleapis.com/youtube/v3/captions?{q}")).get("items", [])
+            asr[vid] = next((x["snippet"].get("language", "") for x in pistas
+                             if x.get("snippet", {}).get("trackKind", "").lower() == "asr"), "")
+        except Exception as error:
+            print(f"captions.list no disponible ({error}); se desactiva en esta ejecución.")
+            asr_estado["activo"] = False
+            return "?"
+        return asr[vid]
+    descartados_asr = [0]
 
     # 1. Estrenos: Cine Colombia + ajustes manuales (los ajustes prevalecen).
     peliculas = {p["filmId"]: p for p in estrenos_cine_colombia()}
@@ -384,9 +410,16 @@ def main() -> int:
                 continue
         if pelicula is None:
             continue  # avance de algo que no está en la cartelera colombiana
+        hablado = idioma_hablado(c["id"]) if latino is None else "?"
+        if hablado not in ("?", "") and not hablado.lower().startswith("es"):
+            descartados_asr[0] += 1
+            continue  # YouTube detecta otro idioma hablado: nunca se publica
+        if latino is None and hablado.lower().startswith("es") and canal.get("confianza") == "alta":
+            latino = True   # canal latino oficial + español hablado detectado por YouTube (misma regla que legendario)
         if latino is None or canal.get("confianza") != "alta":
             pendientes.append({"videoId": c["id"], "titulo": c["titulo"], "filmId": pelicula["filmId"], "canal": canal["nombre"],
                                "audioMetadato": v.get("audio", "") or "sin dato",
+                               "idiomaHabladoASR": {"?": "sin comprobar", "": "sin pista ASR"}.get(hablado, hablado),
                                "motivo": "idioma sin confirmar" if latino is None else "canal en revisión"})
             continue
         videos.setdefault(pelicula["filmId"], []).append({
@@ -447,7 +480,9 @@ def main() -> int:
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA / "catalogo.json").write_bytes(datos)
     (SALIDA / "catalogo.json.sig").write_text(firmar(datos), encoding="ascii")
-    (SALIDA / "pendientes.json").write_text(json.dumps({"generated": manifiesto["generated"], "pendientes": pendientes},
+    print(f"Cartelera: descartados por idioma hablado (ASR): {descartados_asr[0]} · consultas ASR nuevas: {asr_estado['n']}")
+    (SALIDA / "pendientes.json").write_text(json.dumps({"generated": manifiesto["generated"], "pendientes": pendientes,
+                                                        "_asr": asr},
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
     # Política III.E.4.j: vídeos «Made for Kids» publicados; la app debe desactivar el seguimiento en ellos.
     infantiles = sorted(v for v in usados if verif.get(v, {}).get("infantil"))
