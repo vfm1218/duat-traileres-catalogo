@@ -458,9 +458,22 @@ def main() -> int:
                     halladas += 1
             print(f"Intros · {canal['nombre']}: {len(videos)} subidas leídas, {halladas} aperturas candidatas")
 
+    # 12-dic (propietario): Developer no es la versión oficial; las aperturas halladas en canales no oficiales se
+    # publican marcadas «no-oficial» y solo la app Developer las muestra (Comercial, LITE y PREMIUM, las ignora).
+    previas_sf = []
+    if PAGES_URL:
+        try:
+            previas_sf = json.loads(obtener(f"{PAGES_URL}/intros-sin-fuente.json")).get("intros", [])
+        except Exception:
+            previas_sf = []
+    _vistos_sf = {x["videoId"] for x in sin_fuente_total}
+    sf_todas = sin_fuente_total + [x for x in previas_sf if x["videoId"] not in _vistos_sf]
+    sf_dev = [x for x in sf_todas if x["videoId"] not in bloqueados and x["videoId"] not in candidatos
+              and x["videoId"] not in aprobados and INTRO.search(x["titulo"]) and not INTRO_EXCLUIR.search(x["titulo"])
+              and not EXCLUIR.search(x["titulo"])]
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
-    ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
-                 - bloqueados)
+    ids = sorted(((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
+                 - bloqueados) | {x["videoId"] for x in sf_dev})
     verif = verificar_videos(ids) if (ids and clave) else {}
     if ids and not verif:
         # Sin verificación no se puede publicar nada con garantías: el flujo conserva la última colección firmada.
@@ -478,7 +491,7 @@ def main() -> int:
                 if subtitulos.get("subtitlesBurned"):
                     fila["subtitlesBurned"] = True
             avances.setdefault(tid, []).append(fila)
-            avances[tid].sort(key=lambda a: (a["audio"] == "original-intro", a["audio"] not in ("es-419", "sin-dialogo"),
+            avances[tid].sort(key=lambda a: (a["audio"].startswith("no-oficial"), a["audio"] == "original-intro", a["audio"] not in ("es-419", "sin-dialogo"),
                                              a.get("subtitles") == "es"))
 
     def disponible(vid: str) -> bool:
@@ -579,6 +592,19 @@ def main() -> int:
                                "motivo": "canal original: escuchar si es un avance sin diálogo o tiene versión latina"
                                if c["canalTipo"] == "original" else "idioma sin confirmar"})
 
+    # Aperturas no oficiales para Developer: solo títulos sin intro oficial, como máximo 2 (primero la latina).
+    por_titulo: dict[str, int] = {}
+    for x in sorted(sf_dev, key=lambda x: not re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I)):
+        tid = x["tituloId"]
+        if any(not a["audio"].startswith("no-oficial") for a in avances.get(tid, [])) or por_titulo.get(tid, 0) >= 2:
+            continue
+        if disponible(x["videoId"]):
+            latina = bool(re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))
+            publicar(tid, x["videoId"], f"No oficial (solo Developer) · {x.get('canal', '')}".strip(" ·"),
+                     "no-oficial-es419" if latina else "no-oficial")
+            por_titulo[tid] = por_titulo.get(tid, 0) + 1
+    print(f"Intros no oficiales (solo Developer): {sum(por_titulo.values())} en {len(por_titulo)} series")
+
     # 4. Colecciones cronológicas.
     colecciones = []
     for col in semilla["colecciones"]:
@@ -638,12 +664,6 @@ def main() -> int:
     (SALIDA / "legendario-pendientes.json").write_text(json.dumps(
         {"generated": manifiesto["generated"], "pendientes": pendientes}, ensure_ascii=False, indent=1), encoding="utf-8")
     # Intros halladas solo en canales no oficiales: se documentan (nunca se publican) y se acumulan entre ejecuciones.
-    previas_sf = []
-    if PAGES_URL:
-        try:
-            previas_sf = json.loads(obtener(f"{PAGES_URL}/intros-sin-fuente.json")).get("intros", [])
-        except Exception:
-            previas_sf = []
     vistos = {x["videoId"] for x in sin_fuente_total}
     (SALIDA / "intros-sin-fuente.json").write_text(json.dumps(
         {"generated": manifiesto["generated"], "nota": "Aperturas encontradas fuera de canales oficiales. No se publican: "
