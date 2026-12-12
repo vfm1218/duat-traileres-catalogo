@@ -614,6 +614,8 @@ def main() -> int:
         # Miami) ni vídeos que el reproductor insertado no admite (error 150, bloqueo del titular de los derechos).
         if any(a.get("tituloId") == tid and not disponible(v) for v, a in aprobados.items()):
             continue
+        if x["videoId"] in semilla.get("no_insertables_co", []):
+            continue
         if disponible(x["videoId"]) and reproducible_insertado(x["videoId"]):
             latina = bool(re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))
             publicar(tid, x["videoId"], f"No oficial (solo Developer) · {x.get('canal', '')}".strip(" ·"),
