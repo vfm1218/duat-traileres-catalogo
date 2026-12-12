@@ -615,6 +615,9 @@ def main() -> int:
                                          _orden_prop.index(x["videoId"]) if x["videoId"] in _orden_prop else 0,
                                          not re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))):
         tid = x["tituloId"]
+        # Si el propietario eligió la apertura de una serie, solo se usa esa (reemplaza a las demás versiones).
+        if tid in {p["tituloId"] for p in semilla.get("intros_propietario", [])} and x["videoId"] not in _orden_prop:
+            continue
         if any(not a["audio"].startswith("no-oficial") for a in avances.get(tid, [])) or por_titulo.get(tid, 0) >= 2:
             continue
         # Respeta las restricciones del titular: ni la serie con su apertura oficial bloqueada en Colombia (División
