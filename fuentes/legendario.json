@@ -1789,18 +1789,18 @@
  "nota_no_insertables_co": "Comprobado desde Colombia el 12-dic en la página de inserción de YouTube: UNPLAYABLE (el reproductor insertado da error 150; bloqueo del titular en el territorio). No se ofrecen en Developer.",
  "intros_propietario": [
   {
-   "videoId": "pGavB2qaajo",
-   "tituloId": "intros-festival-de-robots-festival-de-robots-1976",
-   "titulo": "Festival De Los Robots - opening latino (remasterizado)",
-   "canal": "Bellower666",
-   "nota": "Localizada por el propietario el 12-dic: apertura latina original de Festival de Robots (remasterizada por un aficionado, 80 s, 480p). Canal no oficial: solo Developer."
-  },
-  {
    "videoId": "BS8pOyfaH8s",
    "tituloId": "intros-festival-de-robots-festival-de-robots-1976",
    "titulo": "Ópening El Galáctico, Intro Español Festival de Robots",
    "canal": "Escorpio 81",
-   "nota": "Misma apertura latina, 80 s, 720p (mejor imagen). Canal no oficial: solo Developer."
+   "nota": "Primera por mejor imagen (720p) y misma duración (80 s) que la referencia del propietario; referencia no oficial de evaluación privada."
+  },
+  {
+   "videoId": "pGavB2qaajo",
+   "tituloId": "intros-festival-de-robots-festival-de-robots-1976",
+   "titulo": "Festival De Los Robots - opening latino (remasterizado)",
+   "canal": "Bellower666",
+   "nota": "Referencia localizada por el propietario el 12-dic (480p); se conserva. Referencia no oficial de evaluación privada."
   }
  ],
  "descartes_dev": [

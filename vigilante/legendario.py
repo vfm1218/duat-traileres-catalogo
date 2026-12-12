@@ -625,7 +625,7 @@ def main() -> int:
             continue
         if disponible(x["videoId"]) and reproducible_insertado(x["videoId"]):
             latina = bool(re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))
-            publicar(tid, x["videoId"], f"No oficial (solo Developer) · {x.get('canal', '')}".strip(" ·"),
+            publicar(tid, x["videoId"], f"No oficial · {x.get('canal', '')}".strip(" ·"),
                      "no-oficial-es419" if latina else "no-oficial")
             por_titulo[tid] = por_titulo.get(tid, 0) + 1
     print(f"Intros no oficiales (solo Developer): {sum(por_titulo.values())} en {len(por_titulo)} series")
