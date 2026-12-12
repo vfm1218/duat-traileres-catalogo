@@ -4,7 +4,7 @@
   "cine": "2026-12-12",
   "anime": "2026-12-12"
  },
- "nota": "Colecciones legendarias de DUAT TRÁILERES (cine, videojuegos, anime). Los títulos y años son semillas: el vigilante verifica año, estudio, plataformas, género y clasificación en Wikidata, y busca avances solo en canales oficiales. 'aprobados' fija avances escuchados por el propietario (idioma es-419 o sin-dialogo). 'bloqueados' los excluye. Política de idioma: 1) audio español latino; 2) audio original con subtítulos oficiales es-419; 3) audio original con subtítulos oficiales en español. Los subtítulos solo cuentan si YouTube confirma una pista subida por el editor (nunca automática). 'prioridad' adelanta la búsqueda de una colección.",
+ "nota": "Colecciones legendarias de DUAT TRÁILERES (cine, videojuegos, anime e intros de series). Los títulos y años son semillas: el vigilante verifica año, estudio, plataformas, género y clasificación en Wikidata, y busca avances solo en canales oficiales. 'aprobados' fija avances escuchados por el propietario (idioma es-419 o sin-dialogo). 'bloqueados' los excluye. Política de idioma: 1) audio español latino; 2) audio original con subtítulos oficiales es-419; 3) audio original con subtítulos oficiales en español. Los subtítulos solo cuentan si YouTube confirma una pista subida por el editor (nunca automática). 'prioridad' adelanta la búsqueda de una colección.",
  "canales_originales": [
   {
    "nombre": "PlayStation",
@@ -1223,6 +1223,395 @@
     [
      "Pretty Guardian Sailor Moon Cosmos",
      2023
+    ]
+   ]
+  },
+  {
+   "id": "intros-accion",
+   "categoria": "intros",
+   "saga": "Acción y aventura",
+   "prioridad": true,
+   "titulos": [
+    [
+     "The Six Million Dollar Man",
+     1973,
+     "El Hombre Nuclear"
+    ],
+    [
+     "Wonder Woman",
+     1975,
+     "La Mujer Maravilla"
+    ],
+    [
+     "The Bionic Woman",
+     1976,
+     "La Mujer Biónica"
+    ],
+    [
+     "The Incredible Hulk",
+     1977,
+     "El Increíble Hulk"
+    ],
+    [
+     "CHiPs",
+     1977,
+     "CHiPs"
+    ],
+    [
+     "The Dukes of Hazzard",
+     1979,
+     "Los Dukes de Hazzard"
+    ],
+    [
+     "Magnum, P.I.",
+     1980,
+     "Magnum"
+    ],
+    [
+     "The Greatest American Hero",
+     1981,
+     "El Gran Héroe Americano"
+    ],
+    [
+     "The Fall Guy",
+     1981,
+     "Profesión Peligro"
+    ],
+    [
+     "Knight Rider",
+     1982,
+     "El Auto Fantástico"
+    ],
+    [
+     "The A-Team",
+     1983,
+     "Los Magníficos"
+    ],
+    [
+     "Automan",
+     1983,
+     "Automan"
+    ],
+    [
+     "Manimal",
+     1983,
+     "Manimal"
+    ],
+    [
+     "Airwolf",
+     1984,
+     "Lobo del Aire"
+    ],
+    [
+     "Blue Thunder",
+     1984,
+     "Trueno Azul"
+    ],
+    [
+     "Miami Vice",
+     1984,
+     "División Miami"
+    ],
+    [
+     "MacGyver",
+     1985,
+     "MacGyver"
+    ],
+    [
+     "Street Hawk",
+     1985,
+     "El Halcón Callejero"
+    ],
+    [
+     "Mission: Impossible",
+     1966,
+     "Misión Imposible"
+    ]
+   ]
+  },
+  {
+   "id": "intros-ciencia-ficcion",
+   "categoria": "intros",
+   "saga": "Ciencia ficción",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Lost in Space",
+     1965,
+     "Perdidos en el Espacio"
+    ],
+    [
+     "Star Trek",
+     1966,
+     "Viaje a las Estrellas"
+    ],
+    [
+     "Battlestar Galactica",
+     1978,
+     "Galáctica, Astronave de Combate"
+    ],
+    [
+     "Message from Space: Galactic Wars",
+     1978,
+     "Sankuokai"
+    ],
+    [
+     "Voyagers!",
+     1982,
+     "Viajeros en el Tiempo"
+    ],
+    [
+     "V",
+     1983,
+     "V: Invasión Extraterrestre"
+    ]
+   ]
+  },
+  {
+   "id": "intros-festival-de-robots",
+   "categoria": "intros",
+   "saga": "Festival de Robots",
+   "prioridad": true,
+   "nota": "Bloque emitido en Latinoamérica. Año del bloque por confirmar (se usa el de su serie más antigua). Título original de Supermagnetrón por confirmar: se busca por su nombre latinoamericano.",
+   "titulos": [
+    [
+     "Festival de Robots",
+     1976,
+     "Festival de Robots"
+    ],
+    [
+     "Magne Robo Gakeen",
+     1976,
+     "El Vengador"
+    ],
+    [
+     "Gaiking",
+     1976,
+     "El Gladiador"
+    ],
+    [
+     "Danguard Ace",
+     1977,
+     "El Galáctico"
+    ],
+    [
+     "Supermagnetrón",
+     1977,
+     "Supermagnetrón"
+    ]
+   ]
+  },
+  {
+   "id": "intros-anime",
+   "categoria": "intros",
+   "saga": "Anime clásico",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Mazinger Z",
+     1972,
+     "Mazinger Z"
+    ],
+    [
+     "Great Mazinger",
+     1974,
+     "Gran Mazinger"
+    ],
+    [
+     "Heidi, Girl of the Alps",
+     1974,
+     "Heidi"
+    ],
+    [
+     "UFO Robot Grendizer",
+     1975,
+     "Grendizer"
+    ],
+    [
+     "Candy Candy",
+     1976,
+     "Candy Candy"
+    ],
+    [
+     "3000 Leagues in Search of Mother",
+     1976,
+     "Marco"
+    ],
+    [
+     "Nobody's Boy: Remi",
+     1977,
+     "Remi"
+    ],
+    [
+     "Captain Future",
+     1978,
+     "Capitán Futuro"
+    ],
+    [
+     "Voltron",
+     1984,
+     "Voltron, el Defensor del Universo"
+    ],
+    [
+     "Robotech",
+     1985,
+     "Robotech"
+    ],
+    [
+     "Saint Seiya",
+     1986,
+     "Los Caballeros del Zodiaco"
+    ],
+    [
+     "Dragon Ball",
+     1986,
+     "Dragon Ball"
+    ]
+   ]
+  },
+  {
+   "id": "intros-animacion",
+   "categoria": "intros",
+   "saga": "Animación clásica",
+   "prioridad": true,
+   "titulos": [
+    [
+     "Super Friends",
+     1973,
+     "Los Superamigos"
+    ],
+    [
+     "The Smurfs",
+     1981,
+     "Los Pitufos"
+    ],
+    [
+     "He-Man and the Masters of the Universe",
+     1983,
+     "He-Man y los Amos del Universo"
+    ],
+    [
+     "Inspector Gadget",
+     1983,
+     "Inspector Gadget"
+    ],
+    [
+     "Dungeons & Dragons",
+     1983,
+     "Calabozos y Dragones"
+    ],
+    [
+     "The Transformers",
+     1984,
+     "Transformers"
+    ],
+    [
+     "G.I. Joe: A Real American Hero",
+     1985,
+     "G.I. Joe"
+    ],
+    [
+     "ThunderCats",
+     1985,
+     "ThunderCats: Los Felinos Cósmicos"
+    ],
+    [
+     "She-Ra: Princess of Power",
+     1985,
+     "She-Ra: La Princesa del Poder"
+    ],
+    [
+     "M.A.S.K.",
+     1985,
+     "M.A.S.K."
+    ],
+    [
+     "Adventures of the Gummi Bears",
+     1985,
+     "Los Osos Gummi"
+    ],
+    [
+     "SilverHawks",
+     1986,
+     "Los Halcones Galácticos"
+    ],
+    [
+     "The Centurions",
+     1986,
+     "Centuriones"
+    ],
+    [
+     "The Real Ghostbusters",
+     1986,
+     "Los Verdaderos Cazafantasmas"
+    ],
+    [
+     "DuckTales",
+     1987,
+     "Patoaventuras"
+    ],
+    [
+     "Teenage Mutant Ninja Turtles",
+     1987,
+     "Las Tortugas Ninja"
+    ]
+   ]
+  },
+  {
+   "id": "intros-familia",
+   "categoria": "intros",
+   "saga": "Comedia y familia",
+   "prioridad": false,
+   "titulos": [
+    [
+     "The Addams Family",
+     1964,
+     "Los Locos Addams"
+    ],
+    [
+     "The Munsters",
+     1964,
+     "La Familia Monster"
+    ],
+    [
+     "Bewitched",
+     1964,
+     "Hechizada"
+    ],
+    [
+     "I Dream of Jeannie",
+     1965,
+     "Mi Bella Genio"
+    ],
+    [
+     "El Chavo del Ocho",
+     1973,
+     "El Chavo del Ocho"
+    ],
+    [
+     "El Chapulín Colorado",
+     1973,
+     "El Chapulín Colorado"
+    ],
+    [
+     "Family Ties",
+     1982,
+     "Lazos Familiares"
+    ],
+    [
+     "ALF",
+     1986,
+     "ALF"
+    ],
+    [
+     "Full House",
+     1987,
+     "Tres por Tres"
+    ],
+    [
+     "The Wonder Years",
+     1988,
+     "Los Años Maravillosos"
     ]
    ]
   }

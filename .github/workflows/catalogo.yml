@@ -72,6 +72,7 @@ jobs:
       - name: Colecciones legendarias y categorías (no bloquea el catálogo)
         run: |
           if ! python vigilante/legendario.py; then
+            curl -fsS "$PAGES_URL/intros-sin-fuente.json" -o salida/intros-sin-fuente.json || true
             for f in legendario.json legendario.json.sig legendario-pendientes.json; do
               curl -fsS --retry 3 "$PAGES_URL/$f" -o "salida/$f" || { echo "::error::No se pudo recuperar $f"; exit 1; }
             done

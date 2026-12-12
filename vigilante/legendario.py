@@ -29,7 +29,17 @@ MAX_ASR = int(os.environ.get("LEGENDARIO_ASR", "25"))   # captions.list: 25 x 50
 DIAS_REBUSQUEDA = 30
 EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|reacci[oó]n|reaction|tutorial|gu[ií]a|"
                      r"recopilaci[oó]n|compilation|fan ?made|fan film|livestream|directo|en vivo|unboxing|speedrun|"
-                     r"mod|parodia|parody|explicad[oa]|explained|ending|final|lore|momentos|top \d+|map pack|dlc|expansion pack)\b", re.I)
+                     r"mod|parodia|parody|explicad[oa]|explained|ending|final explicado|final boss|jefe final|true ending|lore|momentos|top \d+|map pack|dlc|expansion pack|"
+                     # 12-dic (propietario): solo avances; nada de misiones, partidas, guías ni contenido de terceros.
+                     r"misiones|missions|misi[oó]n \d+|mission \d+|let'?s play|partida|playthrough|longplay|boss fight|consejos|tips|"
+                     r"how to|guide|entrevista|interview|behind the scenes|detr[aá]s de c[aá]maras|making of|dev ?diary|"
+                     r"diario de desarrollo|podcast|stream|speed ?run|cutscenes?|all cinematics|pel[ií]cula completa|full movie)\b", re.I)
+# DUAT INTROS LEGENDARIAS: aperturas originales de series. Nunca episodios, versiones de aficionados ni covers.
+INTRO = re.compile(r"\b(intro|opening|apertura|entrada|title sequence|main title|tema (de )?(apertura|inicio|entrada)|"
+                   r"cortinilla|presentaci[oó]n)\b", re.I)
+INTRO_EXCLUIR = re.compile(r"\b(episodios?|episodes?|cap[ií]tulos?|completo|full episode|full movie|cover|karaoke|lyrics?|letra|8.?bit|piano|"
+                           r"guitar|guitarra|remake|fan|ai|ia|reimagin\w*|tribute|homenaje|ending|cierre|reaction|reacci[oó]n|"
+                           r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot)\b", re.I)
 # Versiones regionales no latinas publicadas por las editoras (Ubisoft etiqueta [ES]=España, [DE], [FR]...).
 REGION_NO_LATINA = re.compile(r"\[(es|de|fr|it|uk|ru|pl|jp|nl|br|pt|au|europe|eu|north america|na|us)\]|"
                               r"\b(castellano|espa[nñ]a)\b", re.I)
@@ -37,6 +47,7 @@ CLASES = {
     "videojuegos": {"Q7889", "Q4393107", "Q21125433", "Q865493", "Q1755420"},
     "cine": {"Q11424", "Q202866", "Q24862", "Q1257444", "Q229390", "Q20650540"},
     "anime": {"Q20650540", "Q63952888", "Q1107", "Q202866", "Q11424", "Q581714"},
+    "intros": {"Q5398426", "Q63952888", "Q117467246", "Q581714", "Q1259759", "Q15416", "Q526877", "Q21191270"},
 }
 PROPS = {"desarrollador": "P178", "editora": "P123", "plataformas": "P400", "genero": "P136", "estudio": "P272",
          "director": "P57", "esrb": "P852", "pegi": "P908", "mpa": "P1657"}
@@ -61,14 +72,14 @@ def ficha_wikidata(titulo: str, anio: int, categoria: str) -> dict | None:
             clases = {c["mainsnak"].get("datavalue", {}).get("value", {}).get("id") for c in cl.get("P31", [])}
             if not clases & CLASES[categoria]:
                 continue
-            anios = sorted(int(c["mainsnak"]["datavalue"]["value"]["time"][1:5]) for c in cl.get("P577", [])
-                           if c["mainsnak"].get("datavalue"))
+            anios = sorted(int(c["mainsnak"]["datavalue"]["value"]["time"][1:5]) for c in cl.get("P577", []) + cl.get("P580", [])
+                           if c["mainsnak"].get("datavalue"))   # P580: inicio de emisión de una serie
             if not anios or abs(anios[0] - anio) > 1:
                 continue
             ids = {k: [c["mainsnak"]["datavalue"]["value"]["id"] for c in cl.get(p, [])
                        if c["mainsnak"].get("datavalue", {}).get("type") == "wikibase-entityid"][:6]
                    for k, p in PROPS.items()}
-            fechas = sorted(c["mainsnak"]["datavalue"]["value"]["time"][1:11] for c in cl.get("P577", [])
+            fechas = sorted(c["mainsnak"]["datavalue"]["value"]["time"][1:11] for c in cl.get("P577", []) + cl.get("P580", [])
                             if c["mainsnak"].get("datavalue"))
             enlaces = ent.get("sitelinks", {})
             return {"wikidata": r["id"], "anio": anios[0], "fecha": fechas[0] if fechas else "",
@@ -112,7 +123,7 @@ def buscar(consulta: str, clave: str) -> list[dict]:
     salida = []
     for it in json.loads(obtener(f"https://www.googleapis.com/youtube/v3/search?{q}")).get("items", []):
         sn = it.get("snippet", {})
-        salida.append({"id": it.get("id", {}).get("videoId", ""), "titulo": html.unescape(sn.get("title", "")),
+        salida.append({"id": it.get("id", {}).get("videoId", ""), "titulo": html.unescape(sn.get("title", "")), "canalNombre": html.unescape(sn.get("channelTitle", "")),
                        "canal": sn.get("channelId", ""), "publicado": sn.get("publishedAt", "")[:10]})
     return [s for s in salida if re.fullmatch(r"[A-Za-z0-9_-]{11}", s["id"])]
 
@@ -269,7 +280,9 @@ def main() -> int:
         for orden, (nombre, anio, *extra) in enumerate(col["titulos"]):
             titulos.append({"id": f"{col['id']}-{slug(nombre)}-{anio}", "col": col, "orden": orden,
                             "titulo": nombre, "anio": anio, "extra": extra[0] if extra else "",
-                            "bid": f"{col['id']}-{slug(nombre)}-{anio}" + ("#x" if extra else "")})
+                            "bid": f"{col['id']}-{slug(nombre)}-{anio}" + ("#x" if extra else "")
+                            # 12-dic: nuevas consultas de las sagas prioritarias -> una búsqueda completa más por título.
+                            + ("#t2" if col.get("prioridad") and col["categoria"] == "videojuegos" else "")})
     nuevas = 0
     for t in titulos:
         previa = fichas.get(t["id"])
@@ -304,6 +317,12 @@ def main() -> int:
                 pub = int((p.get("publicado") or "0")[:4] or 0)
                 p["tituloId"] = max(aciertos, key=lambda x: (len(_num(x["titulo"])), -abs(x["anio"] - pub)))["id"]
     hechas = 0
+    sin_fuente_total: list[dict] = []
+
+    def nombres_de(x: dict) -> list[str]:
+        """Nombre original, nombre en español de Wikidata y, en las intros, el nombre usado en Latinoamérica."""
+        return [x["titulo"], fichas.get(x["id"], {}).get("tituloEs", "")] + \
+               ([x["extra"]] if x["col"]["categoria"] == "intros" and x.get("extra") else [])
     if clave:
         # Colecciones prioritarias del propietario primero (Rainbow Six, Watch Dogs, GRAW, God of War, anime).
         for t in sorted(titulos, key=lambda x: (not x["col"].get("prioridad"), busquedas.get(x["bid"], ""))):
@@ -317,11 +336,18 @@ def main() -> int:
                 continue
             f = fichas.get(t["id"], {})
             # Cine y anime: la consulta prioriza la versión doblada latina (los avances originales en inglés se descartan).
+            intro = t["col"]["categoria"] == "intros"
             consultas = [f"{f.get('tituloEs') or t['titulo']} tráiler" + (" doblado latino" if t["col"]["categoria"] in ("cine", "anime") else "")]
             if t["col"]["categoria"] in ("cine", "anime"):   # audio original con subtítulos oficiales (2.ª y 3.ª prioridad)
                 consultas.append(f"{f.get('tituloEs') or t['titulo']} tráiler subtitulado")
-            if t.get("extra"):   # p. ej. introducción cinematográfica (GRAW 2006, God of War)
+            if t["col"].get("prioridad") and t["col"]["categoria"] == "videojuegos":
+                # Sagas prioritarias del propietario: todos los avances oficiales (lanzamiento, cinemático, teaser).
+                consultas += [f"{t['titulo']} official trailer", f"{t['titulo']} launch trailer"]
+            if t.get("extra") and not intro:   # p. ej. introducción cinematográfica (GRAW 2006, God of War)
                 consultas.append(f"{t['titulo']} {t['extra']}")
+            if intro:   # apertura latinoamericana primero; después la original
+                consultas = [f"{t.get('extra') or f.get('tituloEs') or t['titulo']} intro apertura original",
+                             f"{t['titulo']} opening intro original"]
             try:
                 resultados = [r for q in consultas for r in buscar(q, clave)]
             except Exception as error:
@@ -329,19 +355,32 @@ def main() -> int:
                 break
             hechas += len(consultas)
             busquedas[t["bid"]] = HOY.isoformat()
+            sin_fuente = {}
             for r in resultados:
+                if intro and r["id"] not in bloqueados and INTRO.search(r["titulo"]) and not INTRO_EXCLUIR.search(r["titulo"]) \
+                        and not EXCLUIR.search(r["titulo"]) and r["canal"] not in latinos and r["canal"] not in originales \
+                        and r["canal"] not in revision and coincide(r["titulo"], nombres_de(t)) and len(sin_fuente) < 3:
+                    # Documenta la apertura hallada fuera de canales oficiales: nunca se publica.
+                    sin_fuente[r["id"]] = {"videoId": r["id"], "tituloId": t["id"], "titulo": r["titulo"],
+                                           "canal": r.get("canalNombre", ""), "canalId": r["canal"], "canalTipo": "sin-verificar",
+                                           "publicado": r["publicado"], "enlace": f"https://www.youtube.com/watch?v={r['id']}",
+                                           "motivo": "fuente no oficial o sin verificar: no se publica; requiere canal "
+                                                     "oficial del titular o licencia"}
                 if r["id"] in bloqueados or (r["canal"] not in latinos and r["canal"] not in originales
                                              and r["canal"] not in revision):
                     continue
-                if not AVANCE.search(r["titulo"]) and not re.search(r"\b(intro|cinem[aá]tic[oa]|cinematic|opening)\b",
-                                                                    r["titulo"], re.I):
+                if intro:
+                    if not INTRO.search(r["titulo"]) or INTRO_EXCLUIR.search(r["titulo"]):
+                        continue
+                elif not AVANCE.search(r["titulo"]) and not re.search(r"\b(intro|cinem[aá]tic[oa]|cinematic|opening)\b",
+                                                                      r["titulo"], re.I):
                     continue
                 if EXCLUIR.search(r["titulo"]) or REGION_NO_LATINA.search(r["titulo"]):
                     continue
                 # Se asigna al título de la saga con el nombre más largo contenido en el vídeo; con nombres iguales
                 # (God of War 2005/2018, Resident Evil 4 2005/2023) gana el año más cercano a la publicación.
                 saga = [x for x in titulos if x["col"] is t["col"]]
-                aciertos = [x for x in saga if coincide(r["titulo"], [x["titulo"], fichas.get(x["id"], {}).get("tituloEs", "")])]
+                aciertos = [x for x in saga if coincide(r["titulo"], nombres_de(x))]
                 otras = [x for x in titulos if x["col"] is not t["col"] and len(normal(x["titulo"])) >= 8
                          and coincide(r["titulo"], [x["titulo"]])]
                 if not aciertos or otras:
@@ -353,7 +392,8 @@ def main() -> int:
                                        "canalTipo": "latino" if r["canal"] in latinos else
                                                     ("revision" if r["canal"] in revision else "original"),
                                        "publicado": r["publicado"],
-                                       "enlace": f"https://www.youtube.com/watch?v={r['id']}"}
+                                       "enlace": f"https://www.youtube.com/watch?v={r['id']}", **({"intro": True} if intro else {})}
+            sin_fuente_total.extend(v for k, v in sin_fuente.items() if k not in candidatos)
 
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
     ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
@@ -429,6 +469,16 @@ def main() -> int:
         if vid in aprobados or not disponible(vid) or REGION_NO_LATINA.search(c["titulo"]) or EXCLUIR.search(c["titulo"]):
             continue
         v = verif[vid]
+        if c.get("intro"):
+            # Aperturas: música y presentación originales. Un canal latino oficial publica la versión latina; el resto
+            # va a escucha (idioma, versión emitida en Latinoamérica o instrumental) y a confirmación de procedencia.
+            if c["canalTipo"] == "latino" and idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", "")) is True:
+                publicar(c["tituloId"], vid, c["canal"], "es-419")
+            else:
+                pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
+                                   "motivo": "intro: confirmar canal oficial del titular y versión (latina, original "
+                                             "con subtítulos o instrumental)"})
+            continue
         latino = idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
         info = idioma_hablado(vid) if latino is not True else None
         hablado = info["a"] if info else "?"
@@ -470,7 +520,8 @@ def main() -> int:
             gens = [GENERACION[p] for p in plataformas if p in GENERACION]
             clasif = [x for x in (lab.get("esrb", []) + lab.get("pegi", []) + lab.get("mpa", [])) if x]
             items.append({k: v for k, v in {
-                "id": t["id"], "title": t["titulo"], "titleEs": f.get("tituloEs", ""),
+                "id": t["id"], "title": t["titulo"],
+                "titleEs": (t["extra"] if col["categoria"] == "intros" and t.get("extra") else f.get("tituloEs", "")),
                 "year": f.get("anio") or t["anio"], "releaseDate": f.get("fecha", ""),
                 "verified": bool(f.get("wikidata")), "wikidata": f.get("wikidata", ""),
                 "developer": lab.get("desarrollador", []), "publisher": lab.get("editora", []),
@@ -503,7 +554,7 @@ def main() -> int:
     ahora = dt.datetime.now(dt.timezone.utc)
     manifiesto = {"version": 3, "revision": int(ahora.strftime("%Y%m%d%H%M")), "region": "CO",
                   "generated": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                  "categories": ["cine", "videojuegos", "anime"],
+                  "categories": ["cine", "videojuegos", "anime", "intros"],
                   "upcoming": [{"filmId": f, "category": c} for f, c in proximos],
                   "upcomingGames": juegos, "_caratulasProx": carat_prox,
                   "legendary": colecciones,
@@ -515,6 +566,18 @@ def main() -> int:
     (SALIDA / "legendario.json.sig").write_text(firmar(datos), encoding="ascii")
     (SALIDA / "legendario-pendientes.json").write_text(json.dumps(
         {"generated": manifiesto["generated"], "pendientes": pendientes}, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Intros halladas solo en canales no oficiales: se documentan (nunca se publican) y se acumulan entre ejecuciones.
+    previas_sf = []
+    if PAGES_URL:
+        try:
+            previas_sf = json.loads(obtener(f"{PAGES_URL}/intros-sin-fuente.json")).get("intros", [])
+        except Exception:
+            previas_sf = []
+    vistos = {x["videoId"] for x in sin_fuente_total}
+    (SALIDA / "intros-sin-fuente.json").write_text(json.dumps(
+        {"generated": manifiesto["generated"], "nota": "Aperturas encontradas fuera de canales oficiales. No se publican: "
+         "requieren canal oficial del titular o licencia.", "intros": sin_fuente_total +
+         [x for x in previas_sf if x["videoId"] not in vistos]}, ensure_ascii=False, indent=1), encoding="utf-8")
     total_t = len(titulos)
     resumen = (f"Legendario: {len(colecciones)} sagas · {total_t} títulos · fichas verificadas: "
                f"{sum(1 for f in fichas.values() if f.get('wikidata'))}/{total_t} · carátulas: "
