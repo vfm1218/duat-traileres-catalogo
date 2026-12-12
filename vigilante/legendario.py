@@ -472,6 +472,10 @@ def main() -> int:
     sf_dev = [x for x in sf_todas if x["videoId"] not in bloqueados and x["videoId"] not in candidatos
               and x["videoId"] not in aprobados and INTRO.search(x["titulo"]) and not INTRO_EXCLUIR.search(x["titulo"])
               and not EXCLUIR.search(x["titulo"])]
+    # Aperturas localizadas por el propietario: primeras de su serie (siguen pasando las comprobaciones de abajo).
+    _prop = [x for x in semilla.get("intros_propietario", []) if x["videoId"] not in bloqueados]
+    sf_dev = _prop + [x for x in sf_dev if x["videoId"] not in {p["videoId"] for p in _prop}
+                      and x["videoId"] not in semilla.get("descartes_dev", [])]
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
     ids = sorted(((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
                  - bloqueados) | {x["videoId"] for x in sf_dev})
@@ -606,7 +610,10 @@ def main() -> int:
 
     # Aperturas no oficiales para Developer: solo títulos sin intro oficial, como máximo 2 (primero la latina).
     por_titulo: dict[str, int] = {}
-    for x in sorted(sf_dev, key=lambda x: not re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I)):
+    _orden_prop = [p["videoId"] for p in semilla.get("intros_propietario", [])]
+    for x in sorted(sf_dev, key=lambda x: (x["videoId"] not in _orden_prop,
+                                         _orden_prop.index(x["videoId"]) if x["videoId"] in _orden_prop else 0,
+                                         not re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))):
         tid = x["tituloId"]
         if any(not a["audio"].startswith("no-oficial") for a in avances.get(tid, [])) or por_titulo.get(tid, 0) >= 2:
             continue
