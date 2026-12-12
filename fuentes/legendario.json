@@ -907,6 +907,324 @@
      2022
     ]
    ]
+  },
+  {
+   "id": "toy-story",
+   "categoria": "cine",
+   "saga": "Toy Story",
+   "titulos": [
+    [
+     "Toy Story",
+     1995
+    ],
+    [
+     "Toy Story 2",
+     1999
+    ],
+    [
+     "Toy Story 3",
+     2010
+    ],
+    [
+     "Toy Story 4",
+     2019
+    ]
+   ]
+  },
+  {
+   "id": "shrek",
+   "categoria": "cine",
+   "saga": "Shrek",
+   "titulos": [
+    [
+     "Shrek",
+     2001
+    ],
+    [
+     "Shrek 2",
+     2004
+    ],
+    [
+     "Shrek the Third",
+     2007
+    ],
+    [
+     "Shrek Forever After",
+     2010
+    ]
+   ]
+  },
+  {
+   "id": "kung-fu-panda",
+   "categoria": "cine",
+   "saga": "Kung Fu Panda",
+   "titulos": [
+    [
+     "Kung Fu Panda",
+     2008
+    ],
+    [
+     "Kung Fu Panda 2",
+     2011
+    ],
+    [
+     "Kung Fu Panda 3",
+     2016
+    ],
+    [
+     "Kung Fu Panda 4",
+     2024
+    ]
+   ]
+  },
+  {
+   "id": "la-era-de-hielo",
+   "categoria": "cine",
+   "saga": "Ice Age",
+   "titulos": [
+    [
+     "Ice Age",
+     2002
+    ],
+    [
+     "Ice Age: The Meltdown",
+     2006
+    ],
+    [
+     "Ice Age: Dawn of the Dinosaurs",
+     2009
+    ],
+    [
+     "Ice Age: Continental Drift",
+     2012
+    ]
+   ]
+  },
+  {
+   "id": "mi-villano-favorito",
+   "categoria": "cine",
+   "saga": "Despicable Me",
+   "titulos": [
+    [
+     "Despicable Me",
+     2010
+    ],
+    [
+     "Despicable Me 2",
+     2013
+    ],
+    [
+     "Minions",
+     2015
+    ],
+    [
+     "Despicable Me 3",
+     2017
+    ],
+    [
+     "Minions: The Rise of Gru",
+     2022
+    ],
+    [
+     "Despicable Me 4",
+     2024
+    ]
+   ]
+  },
+  {
+   "id": "como-entrenar-a-tu-dragon",
+   "categoria": "cine",
+   "saga": "How to Train Your Dragon",
+   "titulos": [
+    [
+     "How to Train Your Dragon",
+     2010
+    ],
+    [
+     "How to Train Your Dragon 2",
+     2014
+    ],
+    [
+     "How to Train Your Dragon: The Hidden World",
+     2019
+    ],
+    [
+     "How to Train Your Dragon",
+     2025
+    ]
+   ]
+  },
+  {
+   "id": "harry-potter",
+   "categoria": "cine",
+   "saga": "Harry Potter",
+   "titulos": [
+    [
+     "Harry Potter and the Philosopher's Stone",
+     2001
+    ],
+    [
+     "Harry Potter and the Chamber of Secrets",
+     2002
+    ],
+    [
+     "Harry Potter and the Prisoner of Azkaban",
+     2004
+    ],
+    [
+     "Harry Potter and the Goblet of Fire",
+     2005
+    ],
+    [
+     "Harry Potter and the Order of the Phoenix",
+     2007
+    ],
+    [
+     "Harry Potter and the Half-Blood Prince",
+     2009
+    ],
+    [
+     "Harry Potter and the Deathly Hallows – Part 1",
+     2010
+    ],
+    [
+     "Harry Potter and the Deathly Hallows – Part 2",
+     2011
+    ]
+   ]
+  },
+  {
+   "id": "volver-al-futuro",
+   "categoria": "cine",
+   "saga": "Back to the Future",
+   "titulos": [
+    [
+     "Back to the Future",
+     1985
+    ],
+    [
+     "Back to the Future Part II",
+     1989
+    ],
+    [
+     "Back to the Future Part III",
+     1990
+    ]
+   ]
+  },
+  {
+   "id": "indiana-jones",
+   "categoria": "cine",
+   "saga": "Indiana Jones",
+   "titulos": [
+    [
+     "Raiders of the Lost Ark",
+     1981
+    ],
+    [
+     "Indiana Jones and the Temple of Doom",
+     1984
+    ],
+    [
+     "Indiana Jones and the Last Crusade",
+     1989
+    ],
+    [
+     "Indiana Jones and the Kingdom of the Crystal Skull",
+     2008
+    ],
+    [
+     "Indiana Jones and the Dial of Destiny",
+     2023
+    ]
+   ]
+  },
+  {
+   "id": "pokemon",
+   "categoria": "anime",
+   "saga": "Pokémon",
+   "titulos": [
+    [
+     "Pokémon: The First Movie",
+     1998
+    ],
+    [
+     "Pokémon the Movie: I Choose You!",
+     2017
+    ],
+    [
+     "Pokémon the Movie: The Power of Us",
+     2018
+    ],
+    [
+     "Pokémon the Movie: Secrets of the Jungle",
+     2020
+    ]
+   ]
+  },
+  {
+   "id": "naruto",
+   "categoria": "anime",
+   "saga": "Naruto",
+   "titulos": [
+    [
+     "The Last: Naruto the Movie",
+     2014
+    ],
+    [
+     "Boruto: Naruto the Movie",
+     2015
+    ]
+   ]
+  },
+  {
+   "id": "my-hero-academia",
+   "categoria": "anime",
+   "saga": "My Hero Academia",
+   "titulos": [
+    [
+     "My Hero Academia: Two Heroes",
+     2018
+    ],
+    [
+     "My Hero Academia: Heroes Rising",
+     2019
+    ],
+    [
+     "My Hero Academia: World Heroes' Mission",
+     2021
+    ],
+    [
+     "My Hero Academia: You're Next",
+     2024
+    ]
+   ]
+  },
+  {
+   "id": "jujutsu-kaisen",
+   "categoria": "anime",
+   "saga": "Jujutsu Kaisen",
+   "titulos": [
+    [
+     "Jujutsu Kaisen 0",
+     2021
+    ]
+   ]
+  },
+  {
+   "id": "sailor-moon",
+   "categoria": "anime",
+   "saga": "Sailor Moon",
+   "titulos": [
+    [
+     "Pretty Guardian Sailor Moon Eternal",
+     2021
+    ],
+    [
+     "Pretty Guardian Sailor Moon Cosmos",
+     2023
+    ]
+   ]
   }
  ],
  "aprobados": [],
