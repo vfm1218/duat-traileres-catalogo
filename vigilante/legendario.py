@@ -33,7 +33,8 @@ EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|re
                      # 12-dic (propietario): solo avances; nada de misiones, partidas, guías ni contenido de terceros.
                      r"misiones|missions|misi[oó]n \d+|mission \d+|let'?s play|partida|playthrough|longplay|boss fight|consejos|tips|"
                      r"how to|guide|entrevista|interview|behind the scenes|detr[aá]s de c[aá]maras|making of|dev ?diary|"
-                     r"diario de desarrollo|podcast|stream|speed ?run|cutscenes?|all cinematics|pel[ií]cula completa|full movie)\b", re.I)
+                     r"diario de desarrollo|podcast|stream|speed ?run|cutscenes?|all cinematics|pel[ií]cula completa|full movie|"
+                     r"documental|documentary|breakdown|recap|episodio completo|full episode|remix|mashup|recreaci[oó]n|recreation)\b", re.I)
 # DUAT INTROS LEGENDARIAS: aperturas originales de series. Nunca episodios, versiones de aficionados ni covers.
 INTRO = re.compile(r"\b(intro|opening|apertura|entrada|title sequence|main title|tema (de )?(apertura|inicio|entrada)|"
                    r"cortinilla|presentaci[oó]n|theme song|theme tune|main titles?|tema musical)\b", re.I)
@@ -302,6 +303,8 @@ def main() -> int:
             titulos.append({"id": f"{col['id']}-{slug(nombre)}-{anio}", "col": col, "orden": orden,
                             "titulo": nombre, "anio": anio, "extra": extra[0] if extra else "",
                             "bid": f"{col['id']}-{slug(nombre)}-{anio}" + ("#x" if extra else "")
+                            # 12-dic: intros de prioridad máxima del propietario -> una búsqueda completa más.
+                            + ("#p1" if nombre in semilla.get("prioridad_intros", []) else "")
                             # 12-dic: nuevas consultas de las sagas prioritarias -> una búsqueda completa más por título.
                             + ("#t2" if col.get("prioridad") and col["categoria"] == "videojuegos" else "")})
     nuevas = 0
@@ -347,7 +350,7 @@ def main() -> int:
     if clave:
         # Colecciones prioritarias del propietario primero (Rainbow Six, Watch Dogs, GRAW, God of War, anime).
         # 12-dic: las intros van primero (antes quedaban detrás de 150 títulos y nunca se buscaban).
-        for t in sorted(titulos, key=lambda x: (x["col"]["categoria"] != "intros", not x["col"].get("prioridad"),
+        for t in sorted(titulos, key=lambda x: (x["titulo"] not in semilla.get("prioridad_intros", []), x["col"]["categoria"] != "intros", not x["col"].get("prioridad"),
                                                 busquedas.get(x["bid"], ""))):
             ultima = busquedas.get(t["bid"], "")
             if hechas >= MAX_BUSQUEDAS:
@@ -371,6 +374,8 @@ def main() -> int:
             if intro:   # apertura latinoamericana primero; después la original
                 consultas = [f"{t.get('extra') or f.get('tituloEs') or t['titulo']} intro apertura original",
                              f"{t['titulo']} opening intro original"]
+                if t["titulo"] in semilla.get("prioridad_intros", []):   # 12-dic: todas sus aperturas elegibles
+                    consultas += [f"{t['titulo']} opening credits", f"{t.get('extra') or t['titulo']} entrada latino"]
             try:
                 resultados = [r for q in consultas for r in buscar(q, clave)]
             except Exception as error:
@@ -442,12 +447,12 @@ def main() -> int:
                     dudosa = canal.get("variasSeries") and not re.search(
                         rf"\b({mejor['anio']}|19[6-8]\d|classic|cl[aá]sic[oa]|original|'8\d)\b", t, re.I)
                     # Versión moderna de la franquicia (TMNT 2012, Dragon Ball Super, Rise of the TMNT): fuera, sin escucha.
-                    if canal.get("variasSeries") and (any(int(a) >= mejor["anio"] + 10 for a in re.findall(r"\b(?:19|20)\d\d\b", t))
+                    if canal.get("variasSeries") and not re.search(rf"\b({mejor['anio']}|remaster\w*|restaurad[oa]|restored)\b", t, re.I) and (any(int(a) >= mejor["anio"] + 10 for a in re.findall(r"\b(?:19|20)\d\d\b", t))
                                                       or re.search(r"\b(rise of|super|kai|reboot|new series|nueva serie)\b", t, re.I)
                                                       and not re.search(r"\b(super ?friends|supermagnetr)", t, re.I)):
                         continue
                     candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
-                                           "canal": canal["nombre"], "canalTipo": "revision" if dudosa else "original",
+                                           "canal": canal["nombre"], "canalTipo": "revision" if dudosa or canal.get("revision") else "original",
                                            "publicado": r["publicado"],
                                            "enlace": f"https://www.youtube.com/watch?v={r['id']}", "intro": True}
                     halladas += 1

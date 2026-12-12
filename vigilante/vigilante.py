@@ -38,6 +38,12 @@ HOY = dt.datetime.now(BOGOTA).date()
 CINE_COLOMBIA = "https://www.cinecolombia.com/films/?vista=estrenos"
 
 AVANCE = re.compile(r"\b(tr[aá]iler|trailer|teaser|avance|adelanto|spot)\b", re.I)
+# 12-dic (propietario): solo tráileres; nada de partidas, misiones, entrevistas, documentales, explicaciones, recopilaciones,
+# remezclas ni recreaciones.
+NO_AVANCE = re.compile(r"\b(gameplay|walkthrough|let'?s play|playthrough|misiones|missions|partida|reacci[oó]n|reaction|review|rese[nñ]a|"
+                       r"an[aá]lisis|breakdown|explicad[oa]|explained|entrevista|interview|documental|documentary|making of|"
+                       r"behind the scenes|recopilaci[oó]n|compilation|remix|mashup|recreaci[oó]n|recreation|fan ?made|parodia|parody|"
+                       r"full movie|pel[ií]cula completa|episodio completo|full episode)\b", re.I)
 LATINO = re.compile(r"\b(doblad[oa]|doblaje|espa[nñ]ol latino|latino)\b", re.I)
 # Doblaje de España o versiones portuguesas: nunca. Versiones subtituladas: solo con pista oficial confirmada.
 NO_LATINO = re.compile(r"\b(legendado|dublado|castellano|\[es\])\b", re.I)
@@ -425,7 +431,7 @@ def main() -> int:
     for canal in canales:
         try:
             for v in videos_canal(canal["id"]):
-                if AVANCE.search(v["titulo"]) and v["id"] not in bloqueados:
+                if AVANCE.search(v["titulo"]) and not NO_AVANCE.search(v["titulo"]) and v["id"] not in bloqueados:
                     candidatos.append({**v, "canal": canal})
         except Exception as error:
             print(f"Canal {canal['nombre']} no disponible: {error}")

@@ -1422,6 +1422,11 @@
      "The Wonder Years",
      1988,
      "Los Años Maravillosos"
+    ],
+    [
+     "Happy Days",
+     1974,
+     "Días Felices"
     ]
    ]
   },
@@ -1743,7 +1748,35 @@
    "id": "UCNjakstwb629k6IE9BualRw",
    "titular": "Crackle (distribuidor con licencia)",
    "verificado": "oEmbed + página verificada del canal, 12-dic"
+  },
+  {
+   "nombre": "Toei Animation (Japón, oficial)",
+   "id": "UCLhgIX2L5ZCaWdlaxR_oTAg",
+   "titular": "Toei Animation",
+   "verificado": "oEmbed + página del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "Warner Bros. TV",
+   "id": "UCS1MgGMoPaagPOzV1EHknhw",
+   "titular": "Warner Bros. Television (The Dukes of Hazzard)",
+   "verificado": "oEmbed + página del canal, 12-dic"
+  },
+  {
+   "nombre": "MeTV",
+   "id": "UC3NUlE110udNrSflxjze_2w",
+   "titular": "Weigel Broadcasting (emisora con licencia; confirmar derechos de cada vídeo)",
+   "verificado": "oEmbed + página del canal, 12-dic",
+   "revision": true
   }
  ],
- "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual). dJP774PemUw: aperturas y cierres de las series japonesas originales (Macross, Southern Cross, Mospeada), no la apertura de Robotech. vuO_ozoAbb4: interpretación al teclado, no la apertura original. 12-dic: 5ua4SzS999o bucle de 30 min (Inspector Gadget); P3Sdt5ybAq4 Dragon Ball Super (2015), no Dragon Ball 1986; CC0k0NbgBoQ remezclas; RTTQ6sNGS28 y g_OdgCrnzYo TMNT 2012; I851L_Z19nE y HpOACtkhkm8 Rise of the TMNT (2018)."
+ "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual). dJP774PemUw: aperturas y cierres de las series japonesas originales (Macross, Southern Cross, Mospeada), no la apertura de Robotech. vuO_ozoAbb4: interpretación al teclado, no la apertura original. 12-dic: 5ua4SzS999o bucle de 30 min (Inspector Gadget); P3Sdt5ybAq4 Dragon Ball Super (2015), no Dragon Ball 1986; CC0k0NbgBoQ remezclas; RTTQ6sNGS28 y g_OdgCrnzYo TMNT 2012; I851L_Z19nE y HpOACtkhkm8 Rise of the TMNT (2018).",
+ "prioridad_intros": [
+  "Airwolf",
+  "The Dukes of Hazzard",
+  "Magne Robo Gakeen",
+  "Festival de Robots",
+  "The Fall Guy",
+  "Happy Days"
+ ]
 }
