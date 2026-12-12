@@ -36,7 +36,7 @@ EXCLUIR = re.compile(r"\b(gameplay|walkthrough|review|rese[nñ]a|an[aá]lisis|re
                      r"diario de desarrollo|podcast|stream|speed ?run|cutscenes?|all cinematics|pel[ií]cula completa|full movie)\b", re.I)
 # DUAT INTROS LEGENDARIAS: aperturas originales de series. Nunca episodios, versiones de aficionados ni covers.
 INTRO = re.compile(r"\b(intro|opening|apertura|entrada|title sequence|main title|tema (de )?(apertura|inicio|entrada)|"
-                   r"cortinilla|presentaci[oó]n)\b", re.I)
+                   r"cortinilla|presentaci[oó]n|theme song|theme tune|main titles?|tema musical)\b", re.I)
 INTRO_EXCLUIR = re.compile(r"\b(episodios?|episodes?|cap[ií]tulos?|completo|full episode|full movie|cover|karaoke|lyrics?|letra|8.?bit|piano|"
                            r"guitar|guitarra|remake|fan|ai|ia|reimagin\w*|tribute|homenaje|ending|cierre|reaction|reacci[oó]n|"
                            r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot|every\b.*\bintros?|all (the )?intros|todas las intros|intros? \(seasons? \d+ ?- ?\d+|recopilaci[oó]n|compilation)\b", re.I)
@@ -346,7 +346,9 @@ def main() -> int:
                ([x["extra"]] if x["col"]["categoria"] == "intros" and x.get("extra") else [])
     if clave:
         # Colecciones prioritarias del propietario primero (Rainbow Six, Watch Dogs, GRAW, God of War, anime).
-        for t in sorted(titulos, key=lambda x: (not x["col"].get("prioridad"), busquedas.get(x["bid"], ""))):
+        # 12-dic: las intros van primero (antes quedaban detrás de 150 títulos y nunca se buscaban).
+        for t in sorted(titulos, key=lambda x: (x["col"]["categoria"] != "intros", not x["col"].get("prioridad"),
+                                                busquedas.get(x["bid"], ""))):
             ultima = busquedas.get(t["bid"], "")
             if hechas >= MAX_BUSQUEDAS:
                 break
@@ -425,16 +427,26 @@ def main() -> int:
             except Exception as error:
                 print(f"Subidas de {canal['nombre']} no disponibles ({error})")
                 continue
+            halladas = 0
             for r in videos:
-                if r["id"] in bloqueados or r["id"] in candidatos or not INTRO.search(r["titulo"]) \
-                        or INTRO_EXCLUIR.search(r["titulo"]) or EXCLUIR.search(r["titulo"]):
+                # La letra en pantalla de una apertura subida por el titular es contenido original (Warner Bros. Rewind).
+                t = re.sub(r"\b(with lyrics|con letra)\b", "", r["titulo"], flags=re.I)
+                if r["id"] in bloqueados or r["id"] in candidatos or not INTRO.search(t) \
+                        or INTRO_EXCLUIR.search(t) or EXCLUIR.search(t):
                     continue
-                aciertos = [x for x in intros_t if coincide(r["titulo"], nombres_de(x))]
+                aciertos = [x for x in intros_t if coincide(t, nombres_de(x))]
                 if aciertos:
                     mejor = max(aciertos, key=lambda x: len(_num(x["titulo"])))
+                    # Franquicias con varias series (Tortugas Ninja, Transformers, He-Man, Voltron...): sin el año ni
+                    # «clásica/original» en el título no se sabe si es la serie clásica; va a escucha del propietario.
+                    dudosa = canal.get("variasSeries") and not re.search(
+                        rf"\b({mejor['anio']}|19[6-8]\d|classic|cl[aá]sic[oa]|original|'8\d)\b", t, re.I)
                     candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
-                                           "canal": canal["nombre"], "canalTipo": "original", "publicado": r["publicado"],
+                                           "canal": canal["nombre"], "canalTipo": "revision" if dudosa else "original",
+                                           "publicado": r["publicado"],
                                            "enlace": f"https://www.youtube.com/watch?v={r['id']}", "intro": True}
+                    halladas += 1
+            print(f"Intros · {canal['nombre']}: {len(videos)} subidas leídas, {halladas} aperturas candidatas")
 
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
     ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
@@ -522,7 +534,7 @@ def main() -> int:
             # 3 instrumental, 4 original en su idioma sin subtítulos. Prevalece el contenido original; nunca se quita.
             if c["canalTipo"] == "revision":
                 pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
-                                   "motivo": "intro: confirmar que el canal es del titular"})
+                                   "motivo": "intro: confirmar canal del titular o que es la serie clásica"})
             elif idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", "")) is True:
                 publicar(c["tituloId"], vid, c["canal"], "es-419")
             else:

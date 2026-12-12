@@ -1661,6 +1661,73 @@
    "id": "UC8yb7b0EzaZnQMJq3xb5Fqg",
    "titular": "Alien Productions",
    "verificado": "descripción del canal, 12-dic"
+  },
+  {
+   "nombre": "Warner Bros. Rewind",
+   "id": "UCsQQo8qb62ikp9kc954V7eQ",
+   "titular": "Warner Bros.",
+   "verificado": "oEmbed + página verificada del canal, 12-dic"
+  },
+  {
+   "nombre": "ROBOTECH Harmony Gold",
+   "id": "UCcEDxQBeLQWreDW_gudgDCA",
+   "titular": "Harmony Gold",
+   "verificado": "oEmbed + página verificada del canal, 12-dic"
+  },
+  {
+   "nombre": "Masters of the Universe: He-Man & She-Ra",
+   "id": "UCWV0Qgo4Yz7E5_oNF4VJ6Rg",
+   "titular": "Mattel",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "Inspector Gadget - WildBrain",
+   "id": "UCI-lg_sDdzBtYKVpebqasIA",
+   "titular": "WildBrain",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "Voltron: Defender of the Universe",
+   "id": "UCQwWOpZHcaQHhhohuEYDQ1g",
+   "titular": "World Events Productions",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "Toei Animation",
+   "id": "UCQYYekTKCb1y12sas08T6gQ",
+   "titular": "Toei Animation (América)",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "Teenage Mutant Ninja Turtles",
+   "id": "UCTsgmnXbWotzbR36vU0YPrA",
+   "titular": "Paramount / Nickelodeon",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "TRANSFORMERS",
+   "id": "UCoUWYIKOr1pxtk_2pKtTzkQ",
+   "titular": "Hasbro",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "G.I. JOE",
+   "id": "UCdBkxg9Gwz2hRdEA7PrhHmQ",
+   "titular": "Hasbro",
+   "verificado": "oEmbed + página verificada del canal, 12-dic",
+   "variasSeries": true
+  },
+  {
+   "nombre": "The Munsters",
+   "id": "UCqZgXCDMH_b22fMkva1HQag",
+   "titular": "NBCUniversal",
+   "verificado": "oEmbed + página verificada del canal, 12-dic"
   }
  ],
  "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual)."
