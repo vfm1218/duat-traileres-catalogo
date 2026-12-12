@@ -128,7 +128,7 @@ def buscar(consulta: str, clave: str) -> list[dict]:
     return [s for s in salida if re.fullmatch(r"[A-Za-z0-9_-]{11}", s["id"])]
 
 
-def subidas(canal: str, clave: str, paginas: int = 12) -> list[dict]:
+def subidas(canal: str, clave: str, paginas: int = 40) -> list[dict]:
     """Vídeos subidos por un canal oficial (lista «uploads»): 1 unidad de cuota por cada 50 vídeos, frente a 100 por
     búsqueda. Para las intros de los titulares de derechos."""
     salida, token = [], ""
