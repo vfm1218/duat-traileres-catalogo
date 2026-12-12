@@ -1635,7 +1635,9 @@
  "bloqueados": [
   "3-wZQkWfaj4",
   "kHdioD0ciG4",
-  "uO8yFLF9uhM"
+  "uO8yFLF9uhM",
+  "dJP774PemUw",
+  "vuO_ozoAbb4"
  ],
  "canales_intros": [
   {
@@ -1728,7 +1730,13 @@
    "id": "UCqZgXCDMH_b22fMkva1HQag",
    "titular": "NBCUniversal",
    "verificado": "oEmbed + página verificada del canal, 12-dic"
+  },
+  {
+   "nombre": "Crackle",
+   "id": "UCNjakstwb629k6IE9BualRw",
+   "titular": "Crackle (distribuidor con licencia)",
+   "verificado": "oEmbed + página verificada del canal, 12-dic"
   }
  ],
- "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual)."
+ "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual). dJP774PemUw: aperturas y cierres de las series japonesas originales (Macross, Southern Cross, Mospeada), no la apertura de Robotech. vuO_ozoAbb4: interpretación al teclado, no la apertura original."
 }

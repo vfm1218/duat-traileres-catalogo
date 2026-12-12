@@ -39,7 +39,7 @@ INTRO = re.compile(r"\b(intro|opening|apertura|entrada|title sequence|main title
                    r"cortinilla|presentaci[oó]n|theme song|theme tune|main titles?|tema musical)\b", re.I)
 INTRO_EXCLUIR = re.compile(r"\b(episodios?|episodes?|cap[ií]tulos?|completo|full episode|full movie|cover|karaoke|lyrics?|letra|8.?bit|piano|"
                            r"guitar|guitarra|remake|fan|ai|ia|reimagin\w*|tribute|homenaje|ending|cierre|reaction|reacci[oó]n|"
-                           r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot|every\b.*\bintros?|all (the )?intros|todas las intros|intros? \(seasons? \d+ ?- ?\d+|recopilaci[oó]n|compilation)\b", re.I)
+                           r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot|every\b.*\bintros?|all (the )?intros|todas las intros|intros? \(seasons? \d+ ?- ?\d+|recopilaci[oó]n|compilation|on keys|keyboard|teclado|\d+ ?(minutes|minutos|hours?|horas)|loop|extended|extendida)\b", re.I)
 # Versiones regionales no latinas publicadas por las editoras (Ubisoft etiqueta [ES]=España, [DE], [FR]...).
 REGION_NO_LATINA = re.compile(r"\[(es|de|fr|it|uk|ru|pl|jp|nl|br|pt|au|europe|eu|north america|na|us)\]|"
                               r"\b(castellano|espa[nñ]a)\b", re.I)
