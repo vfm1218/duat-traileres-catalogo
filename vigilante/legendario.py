@@ -39,7 +39,7 @@ INTRO = re.compile(r"\b(intro|opening|apertura|entrada|title sequence|main title
                    r"cortinilla|presentaci[oó]n|theme song|theme tune|main titles?|tema musical)\b", re.I)
 INTRO_EXCLUIR = re.compile(r"\b(episodios?|episodes?|cap[ií]tulos?|completo|full episode|full movie|cover|karaoke|lyrics?|letra|8.?bit|piano|"
                            r"guitar|guitarra|remake|fan|ai|ia|reimagin\w*|tribute|homenaje|ending|cierre|reaction|reacci[oó]n|"
-                           r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot|every\b.*\bintros?|all (the )?intros|todas las intros|intros? \(seasons? \d+ ?- ?\d+|recopilaci[oó]n|compilation|on keys|keyboard|teclado|\d+ ?(minutes|minutos|hours?|horas)|loop|extended|extendida)\b", re.I)
+                           r"remix|mashup|parodia|parody|lego|minecraft|roblox|recreaci[oó]n|recreation|shot for shot|every\b.*\bintros?|all (the )?intros|todas las intros|intros? \(seasons? \d+ ?- ?\d+|recopilaci[oó]n|compilation|remix(es)?|literal|animatic|asl|on keys|keyboard|teclado|\d+ ?(minutes|minutos|hours?|horas)|loop|extended|extendida)\b", re.I)
 # Versiones regionales no latinas publicadas por las editoras (Ubisoft etiqueta [ES]=España, [DE], [FR]...).
 REGION_NO_LATINA = re.compile(r"\[(es|de|fr|it|uk|ru|pl|jp|nl|br|pt|au|europe|eu|north america|na|us)\]|"
                               r"\b(castellano|espa[nñ]a)\b", re.I)
@@ -441,6 +441,11 @@ def main() -> int:
                     # «clásica/original» en el título no se sabe si es la serie clásica; va a escucha del propietario.
                     dudosa = canal.get("variasSeries") and not re.search(
                         rf"\b({mejor['anio']}|19[6-8]\d|classic|cl[aá]sic[oa]|original|'8\d)\b", t, re.I)
+                    # Versión moderna de la franquicia (TMNT 2012, Dragon Ball Super, Rise of the TMNT): fuera, sin escucha.
+                    if canal.get("variasSeries") and (any(int(a) >= mejor["anio"] + 10 for a in re.findall(r"\b(?:19|20)\d\d\b", t))
+                                                      or re.search(r"\b(rise of|super|kai|reboot|new series|nueva serie)\b", t, re.I)
+                                                      and not re.search(r"\b(super ?friends|supermagnetr)", t, re.I)):
+                        continue
                     candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
                                            "canal": canal["nombre"], "canalTipo": "revision" if dudosa else "original",
                                            "publicado": r["publicado"],
