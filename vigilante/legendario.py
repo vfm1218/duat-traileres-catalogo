@@ -448,7 +448,7 @@ def main() -> int:
                         rf"\b({mejor['anio']}|19[6-8]\d|classic|cl[aá]sic[oa]|original|'8\d)\b", t, re.I)
                     # Versión moderna de la franquicia (TMNT 2012, Dragon Ball Super, Rise of the TMNT): fuera, sin escucha.
                     if canal.get("variasSeries") and not re.search(rf"\b({mejor['anio']}|remaster\w*|restaurad[oa]|restored)\b", t, re.I) and (any(int(a) >= mejor["anio"] + 10 for a in re.findall(r"\b(?:19|20)\d\d\b", t))
-                                                      or re.search(r"\b(rise of|super|kai|reboot|new series|nueva serie)\b", t, re.I)
+                                                      or re.search(r"\b(rise of|super|kai|daima|reboot|new series|nueva serie)\b", t, re.I)
                                                       and not re.search(r"\b(super ?friends|supermagnetr)", t, re.I)):
                         continue
                     candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
