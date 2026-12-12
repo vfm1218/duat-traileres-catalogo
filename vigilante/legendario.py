@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -494,6 +495,17 @@ def main() -> int:
             avances[tid].sort(key=lambda a: (a["audio"].startswith("no-oficial"), a["audio"] == "original-intro", a["audio"] not in ("es-419", "sin-dialogo"),
                                              a.get("subtitles") == "es"))
 
+    def reproducible_insertado(vid: str) -> bool:
+        """Página pública de inserción de YouTube: «OK» si el reproductor insertado admite el vídeo (sin cuota)."""
+        try:
+            req = urllib.request.Request(f"https://www.youtube.com/embed/{vid}", headers={
+                "User-Agent": "Mozilla/5.0", "Accept-Language": "es-419", "Referer": "https://duatvision.app/"})
+            pagina = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+            m = re.search(r'previewPlayabilityStatus\\":\{\\"status\\":\\"([A-Z_]+)', pagina)
+            return bool(m and m.group(1) == "OK")
+        except Exception:
+            return False
+
     def disponible(vid: str) -> bool:
         v = verif.get(vid, {})
         return bool(v.get("insertable") and v.get("publico") and not v.get("bloqueado_co"))
@@ -598,7 +610,11 @@ def main() -> int:
         tid = x["tituloId"]
         if any(not a["audio"].startswith("no-oficial") for a in avances.get(tid, [])) or por_titulo.get(tid, 0) >= 2:
             continue
-        if disponible(x["videoId"]):
+        # Respeta las restricciones del titular: ni la serie con su apertura oficial bloqueada en Colombia (División
+        # Miami) ni vídeos que el reproductor insertado no admite (error 150, bloqueo del titular de los derechos).
+        if any(a.get("tituloId") == tid and not disponible(v) for v, a in aprobados.items()):
+            continue
+        if disponible(x["videoId"]) and reproducible_insertado(x["videoId"]):
             latina = bool(re.search(r"latino|espa[nñ]ol|doblaje", x["titulo"], re.I))
             publicar(tid, x["videoId"], f"No oficial (solo Developer) · {x.get('canal', '')}".strip(" ·"),
                      "no-oficial-es419" if latina else "no-oficial")
