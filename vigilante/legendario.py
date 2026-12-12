@@ -463,6 +463,10 @@ def main() -> int:
         return bool(v.get("insertable") and v.get("publico") and not v.get("bloqueado_co"))
 
     for vid, a in aprobados.items():
+        if not disponible(vid):
+            v = verif.get(vid, {})
+            print(f"Aprobado no disponible {vid}: insertable={v.get('insertable')} público={v.get('publico')} "
+                  f"bloqueado_CO={v.get('bloqueado_co')}")
         if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo") and not a["tituloId"].startswith("juego-"):
             publicar(a["tituloId"], vid, a.get("canal", ""), a["idioma"])
     # Un vídeo heredado en varios títulos de la misma saga queda solo en el más específico (nombre más largo:
