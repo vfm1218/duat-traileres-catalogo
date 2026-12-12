@@ -56,7 +56,7 @@ jobs:
       YT_API_KEY: ${{ secrets.YT_API_KEY }}
       CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
       PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-      LEGENDARIO_BUSQUEDAS: ${{ inputs.busquedas || '10' }}
+      LEGENDARIO_BUSQUEDAS: ${{ inputs.busquedas || '20' }}
       LEGENDARIO_ASR: ${{ inputs.asr || '25' }}
     steps:
       - uses: actions/checkout@v4
