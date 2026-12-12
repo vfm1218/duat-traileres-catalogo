@@ -1634,7 +1634,8 @@
  ],
  "bloqueados": [
   "3-wZQkWfaj4",
-  "kHdioD0ciG4"
+  "kHdioD0ciG4",
+  "uO8yFLF9uhM"
  ],
  "canales_intros": [
   {
@@ -1662,5 +1663,5 @@
    "verificado": "descripción del canal, 12-dic"
   }
  ],
- "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original."
+ "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original. uO8yFLF9uhM: recopilación de las intros de las temporadas 1-4 (no es una apertura individual)."
 }
