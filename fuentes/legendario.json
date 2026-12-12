@@ -1229,7 +1229,7 @@
   {
    "id": "intros-accion",
    "categoria": "intros",
-   "saga": "Acción y aventura",
+   "saga": "Series clásicas de televisión · Acción y aventura",
    "prioridad": true,
    "titulos": [
     [
@@ -1332,7 +1332,7 @@
   {
    "id": "intros-ciencia-ficcion",
    "categoria": "intros",
-   "saga": "Ciencia ficción",
+   "saga": "Series clásicas de televisión · Ciencia ficción",
    "prioridad": true,
    "titulos": [
     [
@@ -1368,9 +1368,67 @@
    ]
   },
   {
+   "id": "intros-familia",
+   "categoria": "intros",
+   "saga": "Series clásicas de televisión · Comedia y familia",
+   "prioridad": false,
+   "titulos": [
+    [
+     "The Addams Family",
+     1964,
+     "Los Locos Addams"
+    ],
+    [
+     "The Munsters",
+     1964,
+     "La Familia Monster"
+    ],
+    [
+     "Bewitched",
+     1964,
+     "Hechizada"
+    ],
+    [
+     "I Dream of Jeannie",
+     1965,
+     "Mi Bella Genio"
+    ],
+    [
+     "El Chavo del Ocho",
+     1973,
+     "El Chavo del Ocho"
+    ],
+    [
+     "El Chapulín Colorado",
+     1973,
+     "El Chapulín Colorado"
+    ],
+    [
+     "Family Ties",
+     1982,
+     "Lazos Familiares"
+    ],
+    [
+     "ALF",
+     1986,
+     "ALF"
+    ],
+    [
+     "Full House",
+     1987,
+     "Tres por Tres"
+    ],
+    [
+     "The Wonder Years",
+     1988,
+     "Los Años Maravillosos"
+    ]
+   ]
+  },
+  {
    "id": "intros-festival-de-robots",
    "categoria": "intros",
-   "saga": "Festival de Robots",
+   "saga": "Anime clásico · Festival de Robots",
    "prioridad": true,
    "nota": "Bloque emitido en Latinoamérica. Año del bloque por confirmar (se usa el de su serie más antigua). Título original de Supermagnetrón por confirmar: se busca por su nombre latinoamericano.",
    "titulos": [
@@ -1472,7 +1530,7 @@
   {
    "id": "intros-animacion",
    "categoria": "intros",
-   "saga": "Animación clásica",
+   "saga": "Dibujos animados clásicos",
    "prioridad": true,
    "titulos": [
     [
@@ -1554,64 +1612,6 @@
      "Teenage Mutant Ninja Turtles",
      1987,
      "Las Tortugas Ninja"
-    ]
-   ]
-  },
-  {
-   "id": "intros-familia",
-   "categoria": "intros",
-   "saga": "Comedia y familia",
-   "prioridad": false,
-   "titulos": [
-    [
-     "The Addams Family",
-     1964,
-     "Los Locos Addams"
-    ],
-    [
-     "The Munsters",
-     1964,
-     "La Familia Monster"
-    ],
-    [
-     "Bewitched",
-     1964,
-     "Hechizada"
-    ],
-    [
-     "I Dream of Jeannie",
-     1965,
-     "Mi Bella Genio"
-    ],
-    [
-     "El Chavo del Ocho",
-     1973,
-     "El Chavo del Ocho"
-    ],
-    [
-     "El Chapulín Colorado",
-     1973,
-     "El Chapulín Colorado"
-    ],
-    [
-     "Family Ties",
-     1982,
-     "Lazos Familiares"
-    ],
-    [
-     "ALF",
-     1986,
-     "ALF"
-    ],
-    [
-     "Full House",
-     1987,
-     "Tres por Tres"
-    ],
-    [
-     "The Wonder Years",
-     1988,
-     "Los Años Maravillosos"
     ]
    ]
   }
