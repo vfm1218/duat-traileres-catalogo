@@ -528,7 +528,7 @@ def main() -> int:
                 dueno[a["youtubeId"]] = tid
     for tid, lista in avances_previos.items():
         for a in lista:
-            if dueno.get(a["youtubeId"], tid) != tid:
+            if dueno.get(a["youtubeId"], tid) != tid or a.get("audio", "").startswith("no-oficial"):   # se recalculan
                 continue
             # Si la búsqueda de esta ejecución asigna el vídeo a otro título más específico (p. ej. «Siege X»
             # frente a «Siege»), la asignación heredada se retira: cada avance pertenece a un único título.
