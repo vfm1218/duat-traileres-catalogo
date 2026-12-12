@@ -1616,6 +1616,40 @@
    ]
   }
  ],
- "aprobados": [],
- "bloqueados": []
+ "aprobados": [
+  {
+   "videoId": "2qZOmcMwpgM",
+   "tituloId": "intros-accion-miami-vice-1984",
+   "canal": "NBC Classics",
+   "idioma": "sin-dialogo",
+   "nota": "Apertura original de Miami Vice (tema instrumental de Jan Hammer, sin narración), canal oficial NBC Classics verificado por oEmbed. Confirmar con escucha del propietario."
+  }
+ ],
+ "bloqueados": [],
+ "canales_intros": [
+  {
+   "nombre": "NBC Classics",
+   "id": "UCwP8qSpo-grHBqzCwY38c2w",
+   "titular": "NBCUniversal",
+   "verificado": "oEmbed + página del canal, 12-dic"
+  },
+  {
+   "nombre": "Knight Rider Official",
+   "id": "UCvPjQRtzIQSfIHj0VD9ymvw",
+   "titular": "NBCUniversal",
+   "verificado": "oEmbed + página del canal, 12-dic"
+  },
+  {
+   "nombre": "MacGyver (oficial)",
+   "id": "UCZxB7-aqCFwB2K8dWHl1ExQ",
+   "titular": "Lee David Zlotoff (creador)",
+   "verificado": "descripción del canal, 12-dic"
+  },
+  {
+   "nombre": "ALF (oficial)",
+   "id": "UC8yb7b0EzaZnQMJq3xb5Fqg",
+   "titular": "Alien Productions",
+   "verificado": "descripción del canal, 12-dic"
+  }
+ ]
 }

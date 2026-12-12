@@ -128,6 +128,27 @@ def buscar(consulta: str, clave: str) -> list[dict]:
     return [s for s in salida if re.fullmatch(r"[A-Za-z0-9_-]{11}", s["id"])]
 
 
+def subidas(canal: str, clave: str, paginas: int = 12) -> list[dict]:
+    """Vídeos subidos por un canal oficial (lista «uploads»): 1 unidad de cuota por cada 50 vídeos, frente a 100 por
+    búsqueda. Para las intros de los titulares de derechos."""
+    salida, token = [], ""
+    for _ in range(paginas):
+        q = urllib.parse.urlencode({"part": "snippet", "playlistId": "UU" + canal[2:], "maxResults": 50,
+                                    "key": clave, **({"pageToken": token} if token else {})})
+        d = json.loads(obtener(f"https://www.googleapis.com/youtube/v3/playlistItems?{q}"))
+        for it in d.get("items", []):
+            sn = it.get("snippet", {})
+            vid = sn.get("resourceId", {}).get("videoId", "")
+            if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                salida.append({"id": vid, "titulo": html.unescape(sn.get("title", "")), "canal": canal,
+                               "canalNombre": html.unescape(sn.get("channelTitle", "")),
+                               "publicado": sn.get("publishedAt", "")[:10]})
+        token = d.get("nextPageToken", "")
+        if not token:
+            break
+    return salida
+
+
 _ROMANOS = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
 
 
@@ -258,7 +279,7 @@ def main() -> int:
     # Solo los canales latinos con verificación oficial («alta») publican solos; los «revision» van siempre a escucha.
     latinos = {c["id"]: c["nombre"] for c in _canales if c.get("confianza") == "alta"}
     revision = {c["id"]: c["nombre"] for c in _canales if c.get("confianza") != "alta"}
-    originales = {c["id"]: c["nombre"] for c in semilla.get("canales_originales", [])}
+    originales = {c["id"]: c["nombre"] for c in semilla.get("canales_originales", []) + semilla.get("canales_intros", [])}
     aprobados = {a["videoId"]: a for a in semilla.get("aprobados", [])}
     bloqueados = set(semilla.get("bloqueados", []))
 
@@ -394,6 +415,26 @@ def main() -> int:
                                        "publicado": r["publicado"],
                                        "enlace": f"https://www.youtube.com/watch?v={r['id']}", **({"intro": True} if intro else {})}
             sin_fuente_total.extend(v for k, v in sin_fuente.items() if k not in candidatos)
+
+    # 2b. Intros en los canales oficiales de los titulares (listas de subidas, casi sin cuota).
+    if clave:
+        intros_t = [x for x in titulos if x["col"]["categoria"] == "intros"]
+        for canal in semilla.get("canales_intros", []):
+            try:
+                videos = subidas(canal["id"], clave)
+            except Exception as error:
+                print(f"Subidas de {canal['nombre']} no disponibles ({error})")
+                continue
+            for r in videos:
+                if r["id"] in bloqueados or r["id"] in candidatos or not INTRO.search(r["titulo"]) \
+                        or INTRO_EXCLUIR.search(r["titulo"]) or EXCLUIR.search(r["titulo"]):
+                    continue
+                aciertos = [x for x in intros_t if coincide(r["titulo"], nombres_de(x))]
+                if aciertos:
+                    mejor = max(aciertos, key=lambda x: len(_num(x["titulo"])))
+                    candidatos[r["id"]] = {"videoId": r["id"], "tituloId": mejor["id"], "titulo": r["titulo"],
+                                           "canal": canal["nombre"], "canalTipo": "original", "publicado": r["publicado"],
+                                           "enlace": f"https://www.youtube.com/watch?v={r['id']}", "intro": True}
 
     # 3. Verificación de disponibilidad e idioma (videos.list, 1 unidad por cada 50).
     ids = sorted((set(candidatos) | set(aprobados) | {a["youtubeId"] for v in avances_previos.values() for a in v})
