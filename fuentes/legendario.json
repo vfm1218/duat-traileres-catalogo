@@ -1632,7 +1632,10 @@
    "nota": "Apertura original de MacGyver (1985, tema instrumental de Randy Edelman, sin narración), canal oficial del creador. Confirmar con escucha del propietario."
   }
  ],
- "bloqueados": [],
+ "bloqueados": [
+  "3-wZQkWfaj4",
+  "kHdioD0ciG4"
+ ],
  "canales_intros": [
   {
    "nombre": "NBC Classics",
@@ -1658,5 +1661,6 @@
    "titular": "Alien Productions",
    "verificado": "descripción del canal, 12-dic"
   }
- ]
+ ],
+ "nota_bloqueados_intros": "3-wZQkWfaj4: Team Knight Rider (otra serie, 1997). kHdioD0ciG4: recopilación de varias series, no es la apertura original."
 }
