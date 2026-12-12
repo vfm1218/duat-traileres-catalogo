@@ -456,7 +456,8 @@ def main() -> int:
                 if subtitulos.get("subtitlesBurned"):
                     fila["subtitlesBurned"] = True
             avances.setdefault(tid, []).append(fila)
-            avances[tid].sort(key=lambda a: (a["audio"] not in ("es-419", "sin-dialogo"), a.get("subtitles") == "es"))
+            avances[tid].sort(key=lambda a: (a["audio"] == "original-intro", a["audio"] not in ("es-419", "sin-dialogo"),
+                                             a.get("subtitles") == "es"))
 
     def disponible(vid: str) -> bool:
         v = verif.get(vid, {})
@@ -467,7 +468,7 @@ def main() -> int:
             v = verif.get(vid, {})
             print(f"Aprobado no disponible {vid}: insertable={v.get('insertable')} público={v.get('publico')} "
                   f"bloqueado_CO={v.get('bloqueado_co')}")
-        if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo") and not a["tituloId"].startswith("juego-"):
+        if disponible(vid) and a.get("idioma") in ("es-419", "sin-dialogo", "original-intro") and not a["tituloId"].startswith("juego-"):
             publicar(a["tituloId"], vid, a.get("canal", ""), a["idioma"])
     # Un vídeo heredado en varios títulos de la misma saga queda solo en el más específico (nombre más largo:
     # «Rainbow Six Siege X» frente a «Rainbow Six Siege»), aunque no se haya vuelto a buscar en esta ejecución.
@@ -517,12 +518,15 @@ def main() -> int:
         if c.get("intro"):
             # Aperturas: música y presentación originales. Un canal latino oficial publica la versión latina; el resto
             # va a escucha (idioma, versión emitida en Latinoamérica o instrumental) y a confirmación de procedencia.
-            if c["canalTipo"] == "latino" and idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", "")) is True:
+            # 12-dic (excepción del propietario, solo intros): 1 latino, 2 original con subtítulos oficiales,
+            # 3 instrumental, 4 original en su idioma sin subtítulos. Prevalece el contenido original; nunca se quita.
+            if c["canalTipo"] == "revision":
+                pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
+                                   "motivo": "intro: confirmar que el canal es del titular"})
+            elif idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", "")) is True:
                 publicar(c["tituloId"], vid, c["canal"], "es-419")
             else:
-                pendientes.append({**c, "audioMetadato": v.get("audio", "") or "sin dato",
-                                   "motivo": "intro: confirmar canal oficial del titular y versión (latina, original "
-                                             "con subtítulos o instrumental)"})
+                publicar(c["tituloId"], vid, c["canal"], "original-intro")
             continue
         latino = idioma_latino(c["titulo"], v.get("audio", ""), v.get("desc", ""))
         info = idioma_hablado(vid) if latino is not True else None
