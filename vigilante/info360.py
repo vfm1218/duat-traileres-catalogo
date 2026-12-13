@@ -60,7 +60,7 @@ def main():
             dia = datetime.fromisoformat(t["release"]).replace(tzinfo=COL)
         except Exception:
             continue
-        if ahora - timedelta(days=1) < dia < limite:
+        if ahora - timedelta(days=1) < dia < limite and all(c["id"] != f"cine-{t['filmId']}" for c in cine):
             cine.append({
                 "id": f"cine-{t['filmId']}", "kind": "cine", "competition": t.get("genre", "").split(",")[0].strip() or "Cine",
                 "title": t["title"], "startsAt": int(dia.timestamp() * 1000), "allDay": True,
