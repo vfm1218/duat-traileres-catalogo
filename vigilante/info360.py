@@ -26,31 +26,42 @@ def main():
     ahora = datetime.now(timezone.utc)
     limite = ahora + timedelta(days=conf["horizonte_dias"])
     eventos = []
-    for liga in conf["ligas"]:
+    confirmados = conf.get("canales_confirmados", {})
+    candidatos = []
+    for comp in conf["competiciones"]:
+        url = (f"https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id={comp['equipo']}" if "equipo" in comp
+               else f"https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id={comp['liga']}")
         try:
-            datos = leer(f"https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id={liga['id']}")
-        except Exception as e:  # una liga caída no bloquea las demás
-            print(f"INFO 360 · {liga['nombre']}: sin datos ({e.__class__.__name__})")
+            datos = leer(url)
+        except Exception as e:  # una competición caída no bloquea las demás
+            print(f"INFO 360 · {comp['nombre']}: sin datos ({e.__class__.__name__})")
             continue
         n = 0
         for ev in datos.get("events") or []:
             ts = ev.get("strTimestamp")
-            if not ts or not ev.get("strHomeTeam") or not ev.get("strAwayTeam"):
+            if not ts or ev.get("strStatus") not in (None, "", "NS"):
                 continue
             inicio = datetime.fromisoformat(ts.replace("Z", "")).replace(tzinfo=timezone.utc)
-            if not (ahora - timedelta(hours=2) < inicio < limite) or ev.get("strStatus") not in (None, "", "NS"):
+            if not (ahora - timedelta(hours=2) < inicio < limite):
                 continue
-            eventos.append({
-                "id": f"dep-{ev['idEvent']}", "kind": "deporte", "competition": liga["nombre"],
-                "home": ev["strHomeTeam"], "away": ev["strAwayTeam"],
-                "title": f"{ev['strHomeTeam']} vs {ev['strAwayTeam']}",
+            casa, fuera = ev.get("strHomeTeam") or "", ev.get("strAwayTeam") or ""
+            canal = confirmados.get(str(ev["idEvent"]), {}).get("canal") or "Canal por confirmar"
+            candidatos.append((comp["peso"], {
+                "id": f"dep-{ev['idEvent']}", "kind": "deporte", "competition": comp["nombre"],
+                "home": casa, "away": fuera,
+                "title": f"{casa} vs {fuera}" if casa and fuera else (ev.get("strEvent") or "").strip(),
                 "venue": ev.get("strVenue") or "", "startsAt": int(inicio.timestamp() * 1000),
-                "allDay": False, "channel": liga["canal"],
-            })
+                "allDay": False, "channel": canal,
+            }))
             n += 1
-            if n >= liga["max"]:
-                break
-        print(f"INFO 360 · {liga['nombre']}: {n} eventos")
+            break
+        print(f"INFO 360 · {comp['nombre']}: {n} eventos")
+    # Selección editorial: lo más próximo, ponderado por relevancia (un día equivale a un punto de peso).
+    candidatos.sort(key=lambda c: (c[1]["startsAt"] - ahora.timestamp() * 1000) / 86_400_000 - c[0])
+    vistos = set()
+    for _, ev in candidatos:
+        if ev["id"] not in vistos and len(vistos) < conf["max_deportes"]:
+            vistos.add(ev["id"]); eventos.append(ev)
     cat = json.loads((SALIDA / "catalogo.json").read_text(encoding="utf-8"))
     cine = []
     for t in cat.get("trailers", []):

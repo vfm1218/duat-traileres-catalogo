@@ -1,9 +1,19 @@
 {
- "nota": "DUAT INFO 360 · eventos para la previsualización del inicio. Deportes: fechas y equipos de TheSportsDB (API pública de prueba, sin credenciales). El canal se toma de esta tabla editorial: es el titular de derechos de cada competición en Colombia y debe confirmarlo el propietario. No se publican logotipos ni imágenes de terceros sin autorización: los pósteres deportivos son tipográficos de DUAT.",
- "horizonte_dias": 21,
- "ligas": [
-  {"id": "4497", "nombre": "Liga BetPlay DIMAYOR", "canal": "Win Sports+", "max": 3},
-  {"id": "4480", "nombre": "UEFA Champions League", "canal": "ESPN · Disney+", "max": 2}
+ "nota": "DUAT INFO 360 · selección editorial de eventos para la previsualización del inicio. Fechas y participantes: TheSportsDB (API pública de prueba, sin credenciales; da el próximo evento de cada competición). El canal NO se asigna por competición: solo se muestra si está confirmado para Colombia en «canales_confirmados» (por idEvent, con la fuente oficial que lo acredita); si no, «Canal por confirmar». Sin logotipos ni imágenes de terceros sin autorización.",
+ "horizonte_dias": 150,
+ "max_deportes": 6,
+ "competiciones": [
+  {"liga": "4497", "nombre": "Liga BetPlay", "peso": 10},
+  {"equipo": "134501", "nombre": "Selección Colombia", "peso": 10},
+  {"liga": "4429", "nombre": "Mundial de fútbol", "peso": 10},
+  {"liga": "4501", "nombre": "Copa Libertadores", "peso": 8},
+  {"liga": "4724", "nombre": "Copa Sudamericana", "peso": 7},
+  {"liga": "4480", "nombre": "UEFA Champions League", "peso": 8},
+  {"liga": "4328", "nombre": "Premier League", "peso": 6},
+  {"liga": "4335", "nombre": "LaLiga", "peso": 6},
+  {"liga": "4370", "nombre": "Fórmula 1", "peso": 7},
+  {"liga": "4407", "nombre": "MotoGP", "peso": 5}
  ],
- "cine": {"max": 4, "canal": "En cines de Colombia"}
+ "canales_confirmados": {},
+ "cine": {"max": 3, "canal": "En cines de Colombia"}
 }
