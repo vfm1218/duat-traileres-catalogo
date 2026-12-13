@@ -45,13 +45,17 @@ def main():
             if not (ahora - timedelta(hours=2) < inicio < limite):
                 continue
             casa, fuera = ev.get("strHomeTeam") or "", ev.get("strAwayTeam") or ""
-            canal = confirmados.get(str(ev["idEvent"]), {}).get("canal") or "Canal por confirmar"
+            conf_ev = confirmados.get(str(ev["idEvent"]), {})
+            canales = conf_ev.get("canales") or ([conf_ev["canal"]] if conf_ev.get("canal") else [])
             candidatos.append((comp["peso"], {
                 "id": f"dep-{ev['idEvent']}", "kind": "deporte", "competition": comp["nombre"],
                 "home": casa, "away": fuera,
                 "title": f"{casa} vs {fuera}" if casa and fuera else (ev.get("strEvent") or "").strip(),
                 "venue": ev.get("strVenue") or "", "startsAt": int(inicio.timestamp() * 1000),
-                "allDay": False, "channel": canal,
+                "allDay": False, "channel": " · ".join(canales) or "Canal por confirmar", "channels": canales,
+                # Escudos de TheSportsDB (comunitarios, sin licencia del titular): la app solo los muestra en Developer.
+                "homeBadge": ev.get("strHomeTeamBadge") or "", "awayBadge": ev.get("strAwayTeamBadge") or "",
+                "badgesLicensed": False,
             }))
             n += 1
             break
