@@ -3,7 +3,7 @@
 Lee `fuentes/info360.json` y `salida/catalogo.json` (generado antes por el vigilante). Sin credenciales.
 Los pósteres deportivos los compone la app (tipográficos); para cine se usa la miniatura del avance oficial.
 """
-import json, sys, time, urllib.request
+import json, re, sys, time, urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -37,9 +37,17 @@ def clave_equipo(nombre):
 
 
 def horizontal_insertable(vid):
+    """Vídeo horizontal (no Short) que el titular deja reproducir insertado: oEmbed + estado del reproductor insertado.
+    Error 150 en Skyworth con 6X5R9RuYyoE (Win Sports): oEmbed respondía, pero el reproductor insertado era UNPLAYABLE."""
     try:
         o = leer(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json")
-        return int(o.get("width", 0)) > int(o.get("height", 1))
+        if int(o.get("width", 0)) <= int(o.get("height", 1)):
+            return False
+        req = urllib.request.Request(f"https://www.youtube.com/embed/{vid}", headers={
+            "User-Agent": "Mozilla/5.0", "Accept-Language": "es-419", "Referer": "https://duatvision.app/"})
+        pagina = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+        m = re.search(r'previewPlayabilityStatus\\":\{\\"status\\":\\"([A-Z_]+)', pagina)
+        return bool(m and m.group(1) == "OK")
     except Exception:
         return False  # 401/404: no se permite insertar
 
