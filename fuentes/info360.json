@@ -1,0 +1,9 @@
+{
+ "nota": "DUAT INFO 360 · eventos para la previsualización del inicio. Deportes: fechas y equipos de TheSportsDB (API pública de prueba, sin credenciales). El canal se toma de esta tabla editorial: es el titular de derechos de cada competición en Colombia y debe confirmarlo el propietario. No se publican logotipos ni imágenes de terceros sin autorización: los pósteres deportivos son tipográficos de DUAT.",
+ "horizonte_dias": 21,
+ "ligas": [
+  {"id": "4497", "nombre": "Liga BetPlay DIMAYOR", "canal": "Win Sports+", "max": 3},
+  {"id": "4480", "nombre": "UEFA Champions League", "canal": "ESPN · Disney+", "max": 2}
+ ],
+ "cine": {"max": 4, "canal": "En cines de Colombia"}
+}

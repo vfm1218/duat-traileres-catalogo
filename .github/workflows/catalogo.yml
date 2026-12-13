@@ -78,6 +78,13 @@ jobs:
             done
             echo "::warning::Legendario falló: se conserva la última colección legendaria válida"
           fi
+      # DUAT INFO 360: eventos firmados para la previsualización del inicio. Si falla, se conserva la última versión válida.
+      - name: DUAT INFO 360 (no bloquea el catálogo)
+        run: |
+          if ! python vigilante/info360.py; then
+            curl -fsS "$PAGES_URL/info360.json" -o salida/info360.json && curl -fsS "$PAGES_URL/info360.json.sig" -o salida/info360.json.sig || rm -f salida/info360.json salida/info360.json.sig
+            echo "::warning::INFO 360 falló: se conserva la última versión válida"
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with:
