@@ -15,5 +15,8 @@
   {"liga": "4407", "nombre": "MotoGP", "peso": 5}
  ],
  "canales_confirmados": {},
+ "cadenas": [
+  {"nombre": "Win Sports", "youtube": "UCZjpA3YBPXvJv3pg4SPEjfw", "competiciones": ["Liga BetPlay", "Copa BetPlay"]}
+ ],
  "cine": {"max": 3, "canal": "En cines de Colombia"}
 }

@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from vigilante import firmar  # noqa: E402
+from vigilante import firmar, normal, videos_canal  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "salida"
@@ -21,6 +21,48 @@ def leer(url):
         return json.loads(r.read(2_000_000))
 
 
+
+
+# 13-dic · Promocionales deportivos: solo de los canales oficiales de YouTube de las cadenas (fuentes/info360.json,
+# "cadenas"). Se descartan ruedas de prensa, resúmenes, goles, partidos, programas y vídeos verticales (Shorts).
+EXCLUIR = ("rueda de prensa", "reaccion", "resumen", "goles", " gol ", "en vivo", "highlights", "capitulo", "entrevista",
+           "juego al aire", "programa", "shorts", "partido completo", "minuto a minuto", " post ", "declaraciones")
+SENALES = (" vs ", "se juegan", "promo", "no te lo pierdas", "no se lo pierda", "en exclusiva", "por win", "por espn")
+VACIAS = {"independiente", "atletico", "deportivo", "club", "fc", "cd", "sd", "cf", "union", "real", "de", "la", "el"}
+
+
+def clave_equipo(nombre):
+    palabras = [p for p in normal(nombre).split() if p not in VACIAS]
+    return next((p for p in palabras if len(p) >= 4), palabras[0] if palabras else "")
+
+
+def horizontal_insertable(vid):
+    try:
+        o = leer(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json")
+        return int(o.get("width", 0)) > int(o.get("height", 1))
+    except Exception:
+        return False  # 401/404: no se permite insertar
+
+
+def promocional(ev, cadenas, cache):
+    a, b = clave_equipo(ev.get("home", "")), clave_equipo(ev.get("away", ""))
+    if not a or not b:
+        return None
+    for cadena in cadenas:
+        if ev["competition"] not in cadena["competiciones"]:
+            continue
+        if cadena["youtube"] not in cache:
+            try:
+                cache[cadena["youtube"]] = videos_canal(cadena["youtube"])
+            except Exception:
+                cache[cadena["youtube"]] = []
+        for v in cache[cadena["youtube"]]:
+            t = f" {normal(v['titulo'])} "
+            cita = any(c in v["titulo"] for c in "\"“”«»")  # frases de jugadores o directivos, no promocionales
+            if a in t and b in t and not cita and any(s in t for s in SENALES) and not any(x in t for x in EXCLUIR) \
+                    and horizontal_insertable(v["id"]):
+                return v["id"], cadena["nombre"]
+    return None
 def main():
     conf = json.loads((RAIZ / "fuentes" / "info360.json").read_text(encoding="utf-8"))
     ahora = datetime.now(timezone.utc)
@@ -66,6 +108,12 @@ def main():
     for _, ev in candidatos:
         if ev["id"] not in vistos and len(vistos) < conf["max_deportes"]:
             vistos.add(ev["id"]); eventos.append(ev)
+    cache = {}
+    for ev in eventos:
+        p = promocional(ev, conf.get("cadenas", []), cache)
+        if p:
+            ev["youtubeId"], ev["promo"] = p
+            print(f"INFO 360 · promocional oficial {p[1]}: {ev['title']} -> {p[0]}")
     cat = json.loads((SALIDA / "catalogo.json").read_text(encoding="utf-8"))
     cine = []
     for t in cat.get("trailers", []):
