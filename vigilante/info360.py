@@ -82,11 +82,11 @@ def main():
         url = (f"https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id={comp['equipo']}" if "equipo" in comp
                else f"https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id={comp['liga']}")
         try:
-            time.sleep(2.5)  # la clave pública de prueba limita las consultas por minuto
+            time.sleep(6)  # la clave pública de prueba limita las consultas por minuto (2,5 s no bastó)
             try:
                 datos = leer(url)
             except Exception:
-                time.sleep(20)
+                time.sleep(45)
                 datos = leer(url)
         except Exception as e:  # una competición caída no bloquea las demás
             print(f"INFO 360 · {comp['nombre']}: sin datos ({e.__class__.__name__})")
