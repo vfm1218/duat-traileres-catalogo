@@ -1,7 +1,7 @@
 {
  "nota": "DUAT INFO 360 · selección editorial de eventos para la previsualización del inicio. Fechas y participantes: TheSportsDB (API pública de prueba, sin credenciales; da el próximo evento de cada competición). El canal NO se asigna por competición: solo se muestra si está confirmado para Colombia en «canales_confirmados» (por idEvent, con la fuente oficial que lo acredita); si no, «Canal por confirmar». Sin logotipos ni imágenes de terceros sin autorización.",
  "horizonte_dias": 150,
- "max_deportes": 6,
+ "max_deportes": 8,
  "competiciones": [
   {"liga": "4497", "nombre": "Liga BetPlay", "peso": 10},
   {"equipo": "134501", "nombre": "Selección Colombia", "peso": 10},
@@ -12,9 +12,20 @@
   {"liga": "4328", "nombre": "Premier League", "peso": 6},
   {"liga": "4335", "nombre": "LaLiga", "peso": 6},
   {"liga": "4370", "nombre": "Fórmula 1", "peso": 7},
-  {"liga": "4407", "nombre": "MotoGP", "peso": 5}
+  {"liga": "4407", "nombre": "MotoGP", "peso": 5},
+  {"liga": "4481", "nombre": "UEFA Europa League", "peso": 6},
+  {"liga": "4332", "nombre": "Serie A", "peso": 5},
+  {"liga": "4331", "nombre": "Bundesliga", "peso": 5},
+  {"liga": "4334", "nombre": "Ligue 1", "peso": 4},
+  {"liga": "4387", "nombre": "NBA", "peso": 4},
+  {"liga": "4445", "nombre": "Boxeo", "peso": 3}
  ],
  "canales_confirmados": {},
+ "titulares_co": {
+  "nota": "Cadena titular de los derechos de TV en Colombia (no la señal exacta). Se muestra «<cadena> · señal por confirmar» si no hay canal confirmado del evento.",
+  "Liga BetPlay": "Win Sports",
+  "Copa BetPlay": "Win Sports"
+ },
  "cadenas": [
   {"nombre": "Win Sports", "youtube": "UCZjpA3YBPXvJv3pg4SPEjfw", "competiciones": ["Liga BetPlay", "Copa BetPlay"]}
  ],
